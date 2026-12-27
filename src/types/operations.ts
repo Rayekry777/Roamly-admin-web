@@ -1,4 +1,10 @@
-export type OrderStatus = "PENDING_PAYMENT" | "PAID" | "CANCELED" | "COMPLETED";
+export type OrderStatus =
+  | "PENDING_PAYMENT"
+  | "PAID"
+  | "CANCELED"
+  | "COMPLETED"
+  | "REFUNDING"
+  | "REFUNDED";
 
 export interface AdminOrder {
   id: string;
@@ -27,6 +33,7 @@ export interface AdminOrderDetail {
 }
 
 export interface AdminRefund {
+  description?: string;
   id: string;
   voucherId: string;
   orderId: string;
