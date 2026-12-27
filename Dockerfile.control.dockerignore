@@ -1,0 +1,11 @@
+.git
+.idea
+.env*
+node_modules
+dist
+test-results
+*.log
+.npmrc
+**/*.pem
+**/*.key
+**/secrets
