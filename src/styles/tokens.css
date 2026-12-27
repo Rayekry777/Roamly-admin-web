@@ -31,7 +31,14 @@
   --roamly-motion-base: 200ms;
   --roamly-motion-slow: 240ms;
   --el-color-primary: #ff5f57;
-  --el-color-primary-light-3: #ff8781;
+  --el-color-primary-light-3: #f07872;
+  --el-color-primary-light-5: #fbaba5;
+  --el-color-primary-light-7: #ffc7c1;
+  --el-color-primary-light-8: #ffd9d5;
+  --el-color-primary-light-9: #fff1ef;
+  --el-color-success: var(--roamly-success);
+  --el-color-danger: var(--roamly-danger);
+  --el-color-warning: var(--roamly-warning);
   --el-color-primary-dark-2: #e94f49;
   --el-border-radius-base: 6px;
   --el-border-radius-small: 5px;

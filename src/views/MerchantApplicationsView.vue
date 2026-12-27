@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import ListToolbar from "@/components/admin/ListToolbar.vue";
 import ShopCategorySelect from "@/components/ShopCategorySelect.vue";
 import {
   CircleCheck,
@@ -312,6 +313,7 @@ function mediaAlt(media: AdminBusinessMedia): string {
 
 onMounted(load);
 onBeforeUnmount(releaseMediaUrls);
+const compactColumns = ref(window.innerWidth <= 768);
 </script>
 
 <template>
@@ -355,8 +357,17 @@ onBeforeUnmount(releaseMediaUrls);
     </section>
 
     <section class="governance-table">
+      <ListToolbar
+        v-model:compact="compactColumns"
+        :loading="loading"
+        :rows="rows"
+        title="申请队列"
+        hint="审核前请核对资质、城市和联系人"
+        @refresh="load"
+      />
       <ElTable
         v-loading="loading"
+        highlight-current-row
         :data="rows"
         row-key="id"
         empty-text="暂无商户申请"
@@ -369,17 +380,17 @@ onBeforeUnmount(releaseMediaUrls);
             </div>
           </template>
         </ElTableColumn>
-        <ElTableColumn label="类目" min-width="130">
+        <ElTableColumn v-if="!compactColumns" label="类目" min-width="130">
           <template #default="scope">{{
             scope.row.shopTypeName || "-"
           }}</template>
         </ElTableColumn>
-        <ElTableColumn label="城市" min-width="125">
+        <ElTableColumn v-if="!compactColumns" label="城市" min-width="125">
           <template #default="scope">
             {{ scope.row.cityName || scope.row.cityCode }}
           </template>
         </ElTableColumn>
-        <ElTableColumn label="联系人" min-width="145">
+        <ElTableColumn v-if="!compactColumns" label="联系人" min-width="145">
           <template #default="scope">
             <div class="governance-row-main">
               <strong>{{ scope.row.contactName }}</strong>
@@ -387,7 +398,7 @@ onBeforeUnmount(releaseMediaUrls);
             </div>
           </template>
         </ElTableColumn>
-        <ElTableColumn label="提交时间" min-width="170">
+        <ElTableColumn v-if="!compactColumns" label="提交时间" min-width="170">
           <template #default="scope">{{
             formatDateTime(scope.row.submittedAt)
           }}</template>

@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import ListToolbar from "@/components/admin/ListToolbar.vue";
 import { Refresh } from "@element-plus/icons-vue";
 import {
   ElButton,
@@ -56,6 +57,7 @@ async function exportRows(): Promise<void> {
     ElMessage.error(errorMessage(error));
   }
 }
+const compactColumns = ref(window.innerWidth <= 768);
 </script>
 <template>
   <section class="governance-page">
@@ -65,8 +67,17 @@ async function exportRows(): Promise<void> {
       </template>
     </PageHeader>
     <section class="governance-table">
+      <ListToolbar
+        v-model:compact="compactColumns"
+        :loading="loading"
+        :rows="rows"
+        title="核销流水"
+        hint="逐条查看核销、撤销时间和原因"
+        @refresh="load"
+      />
       <ElTable
         v-loading="loading"
+        highlight-current-row
         :data="rows"
         row-key="id"
         empty-text="暂无核销记录"
@@ -82,6 +93,7 @@ async function exportRows(): Promise<void> {
             </div></template
           ></ElTableColumn
         ><ElTableColumn
+          v-if="!compactColumns"
           label="操作人"
           prop="operatorId"
           width="130" /><ElTableColumn
@@ -94,9 +106,11 @@ async function exportRows(): Promise<void> {
             }}</ElTag></template
           ></ElTableColumn
         ><ElTableColumn
+          v-if="!compactColumns"
           prop="redeemedTime"
           label="核销时间"
           min-width="180" /><ElTableColumn
+          v-if="!compactColumns"
           prop="reversalReason"
           label="撤销原因"
           min-width="180"

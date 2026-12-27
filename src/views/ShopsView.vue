@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import ListToolbar from "@/components/admin/ListToolbar.vue";
 import ShopCategorySelect from "@/components/ShopCategorySelect.vue";
 import {
   CircleCheck,
@@ -221,6 +222,7 @@ function statusTagType(status: ShopStatus) {
 }
 
 onMounted(load);
+const compactColumns = ref(window.innerWidth <= 768);
 </script>
 
 <template>
@@ -258,8 +260,17 @@ onMounted(load);
     </section>
 
     <section class="governance-table">
+      <ListToolbar
+        v-model:compact="compactColumns"
+        :loading="loading"
+        :rows="rows"
+        title="经营门店"
+        hint="核对租户账号状态与停用原因"
+        @refresh="load"
+      />
       <ElTable
         v-loading="loading"
+        highlight-current-row
         :data="rows"
         row-key="id"
         empty-text="暂无门店"
@@ -272,7 +283,7 @@ onMounted(load);
             </div>
           </template>
         </ElTableColumn>
-        <ElTableColumn label="租户" min-width="145">
+        <ElTableColumn v-if="!compactColumns" label="租户" min-width="145">
           <template #default="scope">
             <div class="governance-row-main">
               <strong>{{ scope.row.tenantName || "未绑定" }}</strong>
@@ -280,7 +291,11 @@ onMounted(load);
             </div>
           </template>
         </ElTableColumn>
-        <ElTableColumn label="类目 / 城市" min-width="150">
+        <ElTableColumn
+          v-if="!compactColumns"
+          label="类目 / 城市"
+          min-width="150"
+        >
           <template #default="scope">
             <div class="governance-row-main">
               <strong>{{
@@ -290,7 +305,7 @@ onMounted(load);
             </div>
           </template>
         </ElTableColumn>
-        <ElTableColumn label="账号" min-width="145">
+        <ElTableColumn v-if="!compactColumns" label="账号" min-width="145">
           <template #default="scope">
             <div class="governance-row-main">
               <strong>{{ scope.row.accountTotal }} 个账号</strong>
@@ -308,12 +323,17 @@ onMounted(load);
             }}</ElTag>
           </template>
         </ElTableColumn>
-        <ElTableColumn label="最近变更" min-width="170">
+        <ElTableColumn v-if="!compactColumns" label="最近变更" min-width="170">
           <template #default="scope">{{
             formatDateTime(scope.row.updateTime)
           }}</template>
         </ElTableColumn>
-        <ElTableColumn label="停用原因" min-width="180" show-overflow-tooltip>
+        <ElTableColumn
+          v-if="!compactColumns"
+          label="停用原因"
+          min-width="180"
+          show-overflow-tooltip
+        >
           <template #default="scope">{{
             scope.row.suspensionReason || "-"
           }}</template>

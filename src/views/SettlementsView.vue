@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import ListToolbar from "@/components/admin/ListToolbar.vue";
 import { Refresh } from "@element-plus/icons-vue";
 import {
   ElButton,
@@ -69,6 +70,7 @@ function label(value: string) {
   return value === "SUCCEEDED" ? "已结算" : value === "FAILED" ? "失败" : value;
 }
 onMounted(load);
+const compactColumns = ref(window.innerWidth <= 768);
 </script>
 <template>
   <section class="governance-page">
@@ -78,8 +80,17 @@ onMounted(load);
       </template>
     </PageHeader>
     <section class="governance-table">
+      <ListToolbar
+        v-model:compact="compactColumns"
+        :loading="loading"
+        :rows="rows"
+        title="结算清单"
+        hint="人民币 · 按批次复核总额与处理状态"
+        @refresh="load"
+      />
       <ElTable
         v-loading="loading"
+        highlight-current-row
         :data="rows"
         row-key="id"
         empty-text="暂无结算批次"
@@ -91,6 +102,7 @@ onMounted(load);
             </div></template
           ></ElTableColumn
         ><ElTableColumn
+          v-if="!compactColumns"
           prop="settlementDate"
           label="结算日"
           width="130"
@@ -105,11 +117,13 @@ onMounted(load);
             }}</ElTag></template
           ></ElTableColumn
         ><ElTableColumn
+          v-if="!compactColumns"
           prop="failureReason"
           label="失败原因"
           min-width="180"
           show-overflow-tooltip
         /><ElTableColumn
+          v-if="!compactColumns"
           prop="processedTime"
           label="处理时间"
           min-width="180"

@@ -10,7 +10,13 @@ import {
   Collection,
   Document,
   ChatDotRound,
+  MagicStick,
+  Clock,
+  Monitor,
+  Bell,
+  FirstAidKit,
 } from "@element-plus/icons-vue";
+import { monitoringEnabled } from "@/api/scope";
 import type { Component } from "vue";
 
 export interface MenuItem {
@@ -18,6 +24,7 @@ export interface MenuItem {
   label: string;
   permission: string;
   icon: Component;
+  controlOnly?: boolean;
 }
 
 export const adminMenu: MenuItem[] = [
@@ -93,9 +100,76 @@ export const adminMenu: MenuItem[] = [
     permission: "admin:audit:read",
     icon: Document,
   },
+  {
+    path: "/ai/config",
+    label: "AI 配置",
+    permission: "admin:ai:read",
+    icon: MagicStick,
+  },
+  {
+    path: "/ai/releases",
+    label: "版本与回滚",
+    permission: "admin:ai:read",
+    icon: Clock,
+  },
+  {
+    path: "/monitor",
+    label: "运行健康",
+    permission: "admin:monitor:read",
+    icon: Monitor,
+    controlOnly: true,
+  },
+  {
+    path: "/alerts",
+    label: "告警中心",
+    permission: "admin:monitor:read",
+    icon: Bell,
+    controlOnly: true,
+  },
+  {
+    path: "/diagnostics",
+    label: "在线诊断",
+    permission: "admin:diagnostic:read",
+    icon: FirstAidKit,
+    controlOnly: true,
+  },
 ];
+export const groups = [
+  { label: "运营", paths: ["/dashboard", "/customer-service"] },
+  {
+    label: "商户与商品",
+    paths: ["/merchant-applications", "/shops", "/voucher-reviews"],
+  },
+  {
+    label: "交易与财务",
+    paths: ["/orders", "/refunds", "/redemptions", "/finance", "/settlements"],
+  },
+  { label: "AI 助手", paths: ["/ai/config", "/ai/releases"] },
+  {
+    label: "系统管理",
+    paths: [
+      "/monitor",
+      "/alerts",
+      "/diagnostics",
+      "/admin-users",
+      "/audit-logs",
+    ],
+  },
+];
+export function menuMeta(path: string) {
+  const item = adminMenu.find((item) => item.path === path);
+  if (!item) throw new Error("未注册的菜单路由 " + path);
+  return {
+    title: item.label,
+    permission: item.permission,
+    controlOnly: item.controlOnly,
+  };
+}
 
 export function visibleMenu(permissions: readonly string[]): MenuItem[] {
   const allowed = new Set(permissions);
-  return adminMenu.filter((item) => allowed.has(item.permission));
+  return adminMenu.filter(
+    (item) =>
+      allowed.has(item.permission) && (!item.controlOnly || monitoringEnabled),
+  );
 }

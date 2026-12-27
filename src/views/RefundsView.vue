@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import ListToolbar from "@/components/admin/ListToolbar.vue";
 import { Check, Close, Refresh, View } from "@element-plus/icons-vue";
 import {
   ElButton,
@@ -205,6 +206,7 @@ onMounted(() => {
 onUnmounted(() =>
   window.removeEventListener("roamly-admin-realtime", onRealtime),
 );
+const compactColumns = ref(window.innerWidth <= 768);
 </script>
 
 <template>
@@ -239,8 +241,17 @@ onUnmounted(() =>
       <ElButton :icon="Refresh" @click="load">刷新</ElButton>
     </section>
     <section class="governance-table">
+      <ListToolbar
+        v-model:compact="compactColumns"
+        :loading="loading"
+        :rows="rows"
+        title="退款申请"
+        hint="审核决定和实际到账状态分别展示"
+        @refresh="load"
+      />
       <ElTable
         v-loading="loading"
+        highlight-current-row
         :data="rows"
         row-key="id"
         empty-text="当前队列暂无退款"
@@ -256,7 +267,7 @@ onUnmounted(() =>
             </div></template
           >
         </ElTableColumn>
-        <ElTableColumn label="申请人" width="110"
+        <ElTableColumn v-if="!compactColumns" label="申请人" width="110"
           ><template #default="scope">{{
             scope.row.source || "CONSUMER"
           }}</template></ElTableColumn
@@ -280,7 +291,7 @@ onUnmounted(() =>
             }}</ElTag></template
           ></ElTableColumn
         >
-        <ElTableColumn label="申请时间" min-width="170"
+        <ElTableColumn v-if="!compactColumns" label="申请时间" min-width="170"
           ><template #default="scope">{{
             dateTime(scope.row.requestedTime)
           }}</template></ElTableColumn

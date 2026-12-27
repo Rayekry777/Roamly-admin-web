@@ -1,0 +1,328 @@
+body {
+  font-size: 14px;
+  -webkit-font-smoothing: antialiased;
+}
+button:disabled {
+  cursor: not-allowed;
+}
+.operations,
+.panel,
+.op-stack,
+.op-row > * {
+  min-width: 0;
+}
+.operations,
+.panel {
+  overflow-wrap: anywhere;
+}
+.operations h2,
+.operations h3 {
+  font-size: 16px;
+  line-height: 1.5;
+  margin: 0;
+  letter-spacing: -0.01em;
+}
+.operations h3 {
+  font-size: 14px;
+}
+.operations p,
+.op-note,
+.op-error {
+  line-height: 1.65;
+}
+.operations code {
+  color: #514589;
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+.panel {
+  padding: 21px;
+  border: 1px solid var(--roamly-border);
+  border-radius: 8px;
+  background: var(--roamly-surface);
+  box-shadow: 0 1px 3px #31295305;
+}
+.op-row,
+.op-actions {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+.op-row {
+  justify-content: space-between;
+}
+.op-actions .el-button + .el-button {
+  margin-left: 0;
+}
+.op-stack {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 16px;
+  align-content: start;
+}
+.op-stack > p {
+  margin: 0;
+}
+.op-tiles {
+  display: grid;
+  gap: 14px;
+  grid-template-columns: repeat(auto-fit, minmax(min(200px, 100%), 1fr));
+}
+.op-muted,
+.operations time,
+.operations small {
+  color: #737080;
+  font-size: 13px;
+  line-height: 1.6;
+}
+.op-link {
+  font-weight: 550;
+  font-size: 13px;
+  text-decoration: none;
+  color: #6555c6;
+  border: none;
+  background: transparent;
+  cursor: pointer;
+  padding: 0;
+}
+.op-link:hover {
+  text-decoration: underline;
+}
+.op-item {
+  border-bottom: 1px solid var(--roamly-border);
+  padding: 10px 0;
+}
+.op-note,
+.op-error,
+.op-diff {
+  border-radius: 6px;
+  padding: 12px 14px;
+  line-height: 1.65;
+  font-size: 13px;
+  overflow-wrap: anywhere;
+  white-space: pre-wrap;
+}
+.op-note {
+  background: #f3f1ff;
+  color: #574b8c;
+}
+.op-error {
+  color: #ab342a;
+  background: var(--roamly-danger-soft);
+  margin-bottom: 14px;
+}
+.op-diff {
+  background: #f5f6fa;
+  max-height: 290px;
+  overflow: auto;
+}
+.op-diff p {
+  margin: 5px 0;
+}
+.op-emphasis {
+  font-weight: 600;
+}
+.operations .empty {
+  padding: 36px 10px;
+  text-align: center;
+  color: #75717f;
+}
+.line-card {
+  display: grid;
+  align-items: center;
+  width: 100%;
+  text-align: left;
+  text-decoration: none;
+  gap: 14px;
+  border: none;
+  border-top: 1px solid var(--roamly-border);
+  padding: 16px 4px;
+  background: none;
+  cursor: pointer;
+  color: inherit;
+  font-size: 14px;
+}
+.line-card:hover {
+  background: #f8f8fc;
+}
+.line-card > * {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.segmented {
+  display: inline-flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 6px;
+  padding: 4px;
+  background: #eaeaf2;
+  margin-bottom: 16px;
+  border-radius: 8px;
+}
+.segmented button {
+  min-height: 34px;
+  border-radius: 6px;
+  padding: 6px 14px;
+  color: #565165;
+  cursor: pointer;
+  background: transparent;
+  border: none;
+}
+.segmented button[aria-pressed="true"] {
+  color: #5546af;
+  background: white;
+  box-shadow: 0 1px 4px #49407a18;
+}
+.el-dialog {
+  max-width: calc(100vw - 30px);
+  --el-dialog-border-radius: 10px;
+}
+.el-dialog__title,
+.el-drawer__title {
+  font-weight: 650;
+}
+.el-overlay-dialog .el-dialog__body,
+.el-drawer__body {
+  overflow-wrap: anywhere;
+}
+.el-drawer {
+  max-width: 100vw;
+}
+.el-drawer .el-drawer__header {
+  margin-bottom: 0;
+  background: #f9f9fd;
+  padding: 20px 22px;
+  color: var(--roamly-text);
+  border-bottom: 1px solid var(--roamly-border);
+}
+.el-drawer .el-drawer__body {
+  padding: 20px 22px;
+}
+.el-table {
+  --el-table-header-bg-color: #f7f7fc;
+  --el-table-header-text-color: #615f72;
+  --el-table-row-hover-bg-color: #f6f6fe;
+  --el-table-current-row-bg-color: #f1eeff;
+  --el-table-border-color: var(--roamly-border);
+}
+.el-table .cell {
+  line-height: 1.55;
+}
+.el-table thead .cell {
+  font-weight: 600;
+  font-size: 13px;
+}
+.el-table--default .el-table__cell {
+  padding-block: 14px;
+}
+.admin-content .el-table .el-button.is-link {
+  font-weight: 600;
+}
+.admin-content .el-pagination {
+  flex-wrap: wrap;
+  row-gap: 8px;
+}
+.governance-page .governance-filter,
+.admin-users-page .filter-band {
+  gap: 12px;
+  border: none;
+  border-radius: 8px 8px 0 0;
+  padding: 16px 18px;
+  border-bottom: 1px solid var(--roamly-border);
+  margin-bottom: 0;
+}
+.governance-page .governance-filter + .governance-table,
+.filter-band + .table-band {
+  margin-top: 0;
+  border: none;
+  border-radius: 0 0 8px 8px;
+}
+.governance-filter:has(+ .governance-table) {
+  grid-template-columns: repeat(auto-fit, minmax(142px, 1fr));
+}
+.governance-page .governance-table {
+  padding: 0 14px 10px;
+}
+.governance-page .el-drawer__footer {
+  border-top: 1px solid var(--roamly-border);
+}
+.el-input__wrapper,
+.el-select__wrapper {
+  min-height: 36px;
+}
+@media (max-width: 1100px) {
+  .panel {
+    padding: 17px;
+  }
+  .op-tiles {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+@media (max-width: 600px) {
+  .panel {
+    padding: 15px;
+  }
+  .op-tiles {
+    grid-template-columns: 1fr;
+  }
+  .op-row,
+  .op-actions {
+    gap: 8px;
+  }
+  .line-card {
+    font-size: 13px;
+    gap: 9px;
+  }
+  .segmented {
+    gap: 3px;
+  }
+  .segmented button {
+    padding: 5px 9px;
+  }
+  .el-dialog {
+    margin-top: 8vh;
+  }
+  .el-drawer .el-drawer__body {
+    padding: 15px;
+  }
+  .el-message-box {
+    max-width: calc(100vw - 26px);
+  }
+  .el-dialog__footer,
+  .el-drawer__footer {
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+  .governance-page .governance-table {
+    padding-inline: 6px;
+  }
+  .governance-filter:has(+ .governance-table) {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    padding: 13px 12px;
+  }
+  .governance-filter .governance-filter__actions {
+    grid-column: 1/-1;
+  }
+  .governance-table__pagination {
+    max-width: 100%;
+  }
+  .el-pagination .el-pagination__sizes {
+    margin: 0;
+  }
+  .admin-content .el-pagination .el-pagination__jump {
+    margin: 0;
+  }
+  .admin-content .el-pagination .el-pager li {
+    min-width: 28px;
+  }
+  .el-pagination.is-background .el-pager li {
+    margin: 0 1px;
+  }
+  .admin-content .el-button {
+    min-height: 32px;
+  }
+}

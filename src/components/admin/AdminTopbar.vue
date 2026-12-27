@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { ArrowDown, Fold, SwitchButton } from "@element-plus/icons-vue";
+import { ArrowDown, Fold, SwitchButton, Bell } from "@element-plus/icons-vue";
 import {
   ElBreadcrumb,
   ElBreadcrumbItem,
@@ -9,17 +9,29 @@ import {
   ElDropdownMenu,
   ElIcon,
 } from "element-plus";
-import { useRoute } from "vue-router";
+import { useRoute, useRouter } from "vue-router";
+import {
+  cloudDirect,
+  controlEnabled,
+  envName,
+  type Environment,
+} from "@/api/scope";
+import { useAuthStore } from "@/stores/auth";
+const auth = useAuthStore();
+const router = useRouter();
 
 defineProps<{
   realtimeState: "connected" | "fallback";
   displayName?: string;
   roleLabel?: string;
+  alertCount?: number;
+  canAlert?: boolean;
 }>();
 
 const emit = defineEmits<{
   openMenu: [];
   signOut: [];
+  choose: [code: Environment];
 }>();
 const route = useRoute();
 </script>
@@ -40,13 +52,71 @@ const route = useRoute();
         <ElBreadcrumbItem>{{ route.meta.title }}</ElBreadcrumbItem>
       </ElBreadcrumb>
     </div>
+    <span v-if="cloudDirect" class="env-switch direct-env">{{
+      envName()
+    }}</span>
+    <ElDropdown
+      v-else-if="controlEnabled"
+      trigger="click"
+      @command="emit('choose', $event)"
+    >
+      <button
+        class="env-switch"
+        :disabled="auth.loading"
+        aria-label="切换工作环境"
+      >
+        {{ envName(auth.environment) }} <ArrowDown />
+      </button>
+      <template #dropdown
+        ><ElDropdownMenu>
+          <ElDropdownItem
+            v-for="env in auth.environments"
+            :key="env.code"
+            :command="env.code"
+            :disabled="
+              auth.loading || (auth.environment === env.code && !auth.offline)
+            "
+            >{{ env.name }} ·
+            {{
+              env.code === auth.environment
+                ? "当前环境"
+                : env.online
+                  ? "可连接"
+                  : "查看离线状态"
+            }}</ElDropdownItem
+          >
+        </ElDropdownMenu></template
+      >
+    </ElDropdown>
     <span
       class="admin-realtime-state"
       :class="`admin-realtime-state--${realtimeState}`"
     >
       <i aria-hidden="true" />
-      {{ realtimeState === "connected" ? "实时已连接" : "实时连接重试中" }}
+      {{
+        auth.offline
+          ? "离线查看"
+          : realtimeState === "connected"
+            ? "通知已连接"
+            : "通知重连中"
+      }}
     </span>
+    <button
+      v-if="canAlert"
+      class="alert-button"
+      :aria-label="
+        '告警中心，' +
+        (alertCount == null
+          ? '未获取'
+          : alertCount + (cloudDirect ? ' 条活跃告警' : ' 条未读'))
+      "
+      @click="router.push('/alerts')"
+    >
+      <Bell /><span v-if="cloudDirect">{{ alertCount ?? "—" }}</span
+      ><strong v-else-if="alertCount">{{
+        alertCount > 99 ? "99+" : alertCount
+      }}</strong>
+    </button>
     <ElDropdown trigger="click">
       <ElButton class="admin-user-menu" aria-label="打开管理员菜单">
         <span class="admin-user-menu__avatar">{{
@@ -59,7 +129,10 @@ const route = useRoute();
         <ElIcon><ArrowDown /></ElIcon>
       </ElButton>
       <template #dropdown>
-        <ElDropdownMenu>
+        <ElDropdownMenu
+          ><ElDropdownItem disabled
+            >{{ displayName }} · {{ roleLabel }}</ElDropdownItem
+          >
           <ElDropdownItem :icon="SwitchButton" @click="emit('signOut')">
             退出登录
           </ElDropdownItem>
@@ -212,6 +285,115 @@ const route = useRoute();
     margin-right: 8px;
     padding: 4px 8px;
     font-size: 11px;
+  }
+}
+.env-switch,
+.alert-button {
+  display: inline-flex;
+  align-items: center;
+  border: 1px solid #e3defd;
+  background: #f6f4ff;
+  color: #584ea6;
+  gap: 8px;
+  cursor: pointer;
+  border-radius: 6px;
+  padding: 9px 12px;
+  font-size: 13px;
+  margin: 0 10px 0 auto;
+  white-space: nowrap;
+}
+.env-switch svg {
+  width: 12px;
+}
+.direct-env {
+  cursor: default;
+}
+@media (max-width: 580px) {
+  .env-switch.direct-env {
+    font-size: 11px;
+    padding: 6px 4px;
+  }
+}
+.env-switch + .admin-realtime-state {
+  margin-left: 0;
+}
+.alert-button {
+  position: relative;
+  margin: 0 12px 0 0;
+  background: none;
+  color: var(--roamly-text);
+  border: 0;
+  padding: 8px;
+}
+.alert-button svg {
+  width: 20px;
+}
+.alert-button strong {
+  position: absolute;
+  right: -3px;
+  top: 0;
+  padding: 0 4px;
+  min-width: 16px;
+  line-height: 16px;
+  border-radius: 9px;
+  background: var(--roamly-danger);
+  color: white;
+  font-size: 10px;
+}
+@media (max-width: 950px) {
+  .admin-topbar {
+    padding-inline: 12px;
+    gap: 6px;
+  }
+  .admin-realtime-state {
+    margin-right: 1px;
+    white-space: nowrap;
+  }
+  .env-switch,
+  .alert-button {
+    margin-right: 0;
+  }
+  .admin-user-menu__copy {
+    display: none;
+  }
+}
+@media (max-width: 580px) {
+  .admin-topbar:has(.env-switch) .admin-realtime-state {
+    display: none;
+  }
+  .admin-topbar__heading {
+    overflow: hidden;
+  }
+  .admin-topbar__heading :deep(.el-breadcrumb__inner) {
+    font-size: 12px;
+    white-space: nowrap;
+  }
+  .env-switch {
+    padding: 8px;
+  }
+  .admin-topbar__mobile-menu {
+    flex-shrink: 0;
+  }
+}
+.admin-topbar__heading {
+  margin-right: 18px;
+}
+.admin-user-menu__copy {
+  gap: 4px;
+  margin-left: 9px;
+}
+.admin-user-menu__copy strong,
+.admin-user-menu__copy small {
+  max-width: 120px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+@media (max-width: 760px) {
+  .admin-user-menu :deep(.el-icon) {
+    display: none;
+  }
+  .admin-topbar__heading {
+    margin-right: 0;
   }
 }
 </style>

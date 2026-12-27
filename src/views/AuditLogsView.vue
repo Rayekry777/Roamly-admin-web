@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import ListToolbar from "@/components/admin/ListToolbar.vue";
 import { Refresh } from "@element-plus/icons-vue";
 import {
   ElButton,
@@ -46,6 +47,7 @@ async function exportRows(): Promise<void> {
     ElMessage.error(errorMessage(error));
   }
 }
+const compactColumns = ref(window.innerWidth <= 768);
 </script>
 <template>
   <section class="governance-page">
@@ -55,8 +57,17 @@ async function exportRows(): Promise<void> {
       </template>
     </PageHeader>
     <DataTableFrame :loading="loading">
+      <ListToolbar
+        v-model:compact="compactColumns"
+        :loading="loading"
+        :rows="rows"
+        title="操作记录"
+        hint="按操作人与追踪编号核对变更"
+        @refresh="load"
+      />
       <ElTable
         v-loading="loading"
+        highlight-current-row
         :data="rows"
         row-key="id"
         empty-text="暂无审计记录"
@@ -73,7 +84,10 @@ async function exportRows(): Promise<void> {
         ><ElTableColumn
           prop="action"
           label="操作"
-          min-width="220" /><ElTableColumn label="对象" min-width="170"
+          min-width="220" /><ElTableColumn
+          v-if="!compactColumns"
+          label="对象"
+          min-width="170"
           ><template #default="scope"
             >{{ scope.row.objectType }} #{{
               scope.row.objectId || "-"
@@ -86,10 +100,12 @@ async function exportRows(): Promise<void> {
             }}</ElTag></template
           ></ElTableColumn
         ><ElTableColumn
+          v-if="!compactColumns"
           prop="reason"
           label="说明"
           min-width="220"
           show-overflow-tooltip /><ElTableColumn
+          v-if="!compactColumns"
           prop="createTime"
           label="时间"
           min-width="180"

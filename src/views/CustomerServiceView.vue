@@ -62,6 +62,15 @@ const typeLabels: Record<string, string> = {
   GENERAL: "一般咨询",
 };
 const rows = ref<CustomerServiceTicket[]>([]);
+const queryText = ref(""),
+  queueTotal = ref(0);
+const visibleTickets = computed(() =>
+  rows.value.filter((ticket) =>
+    [ticket.ticketNo, ticket.subject].some((value) =>
+      value?.toLowerCase().includes(queryText.value.trim().toLowerCase()),
+    ),
+  ),
+);
 const auth = useAuthStore();
 const selected = ref<CustomerServiceTicket>();
 const messages = ref<CustomerServiceMessage[]>([]);
@@ -127,12 +136,13 @@ async function load(selectFirst = false): Promise<void> {
   loading.value = true;
   try {
     const result = await listCustomerServiceTickets(ticketQuery(), 1, 50);
+    queueTotal.value = result.total;
     rows.value =
       queue.value === "NEW_MESSAGES"
         ? result.items.filter((item) => item.unreadCount > 0)
         : result.items;
     if (selectFirst) {
-      if (rows.value.length) await openTicket(rows.value[0]);
+      if (rows.value[0]) await openTicket(rows.value[0]);
       else {
         selected.value = undefined;
         messages.value = [];
@@ -317,7 +327,11 @@ onUnmounted(() => {
     <PageHeader
       eyebrow="服务运营"
       title="客服工作台"
-      meta="队列、公开会话、内部协作与业务上下文"
+      :meta="
+        queue === 'NEW_MESSAGES'
+          ? '当前页未读 ' + rows.length + ' 条'
+          : '队列共 ' + queueTotal + ' 条'
+      "
     />
     <div class="service-workspace">
       <aside class="service-queue">
@@ -327,15 +341,26 @@ onUnmounted(() => {
           :class="{ active: queue === item.value }"
           @click="
             queue = item.value;
+            queryText = '';
             load(true);
           "
         >
           <span>{{ item.label }}</span
           ><small v-if="item.value === queue">{{ rows.length }}</small>
         </button>
+        <div class="ticket-filter">
+          <ElInput
+            v-model="queryText"
+            clearable
+            aria-label="筛选本页工单"
+            placeholder="本页搜索工单号、主题"
+          /><ElButton size="small" :loading="loading" @click="load()"
+            >更新</ElButton
+          >
+        </div>
         <div v-loading="loading" class="service-ticket-list">
           <button
-            v-for="ticket in rows"
+            v-for="ticket in visibleTickets"
             :key="ticket.id"
             :class="{ active: selected?.id === ticket.id }"
             @click="openTicket(ticket)"
@@ -356,8 +381,8 @@ onUnmounted(() => {
               }}<b v-if="ticket.unreadCount">{{ ticket.unreadCount }}</b></small
             >
           </button>
-          <div v-if="!loading && !rows.length" class="service-empty">
-            当前队列暂无工单
+          <div v-if="!loading && !visibleTickets.length" class="service-empty">
+            {{ queryText ? "本页没有匹配的工单" : "当前队列暂无工单" }}
           </div>
         </div>
       </aside>
@@ -791,5 +816,17 @@ onUnmounted(() => {
   .message {
     max-width: 88%;
   }
+}
+.ticket-filter {
+  display: flex;
+  gap: 7px;
+  padding: 12px;
+  align-items: center;
+}
+.service-queue .service-ticket-list button {
+  transition: background 0.15s;
+}
+.service-queue .service-ticket-list button:hover {
+  background: #f4f1ff;
 }
 </style>

@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import ListToolbar from "@/components/admin/ListToolbar.vue";
 import {
   EditPen,
   Key,
@@ -281,6 +282,7 @@ function formatTime(value?: string): string {
 }
 
 onMounted(load);
+const compactColumns = ref(window.innerWidth <= 768);
 </script>
 
 <template>
@@ -323,8 +325,17 @@ onMounted(load);
     </section>
 
     <section class="table-band">
+      <ListToolbar
+        v-model:compact="compactColumns"
+        :loading="loading"
+        :rows="rows"
+        title="账号目录"
+        hint="可在详情中核对角色与最近登录时间"
+        @refresh="load"
+      />
       <ElTable
         v-loading="loading"
+        highlight-current-row
         :data="rows"
         row-key="id"
         empty-text="暂无管理员账号"
@@ -345,7 +356,7 @@ onMounted(load);
             >
           </template>
         </ElTableColumn>
-        <ElTableColumn label="改密" width="92">
+        <ElTableColumn v-if="!compactColumns" label="改密" width="92">
           <template #default="scope">
             <span
               :class="
@@ -356,7 +367,7 @@ onMounted(load);
             </span>
           </template>
         </ElTableColumn>
-        <ElTableColumn label="最近登录" min-width="170">
+        <ElTableColumn v-if="!compactColumns" label="最近登录" min-width="170">
           <template #default="scope">{{
             formatTime(scope.row.lastLoginTime)
           }}</template>

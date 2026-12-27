@@ -6,11 +6,14 @@ import {
   type RouteRecordRaw,
 } from "vue-router";
 
+import { controlEnabled, monitoringEnabled } from "@/api/scope";
+import { menuMeta } from "@/navigation/menu";
 import { useAuthStore } from "@/stores/auth";
 
 declare module "vue-router" {
   interface RouteMeta {
     public?: boolean;
+    controlOnly?: boolean;
     permission?: string;
     title?: string;
   }
@@ -38,76 +41,103 @@ export const routes: RouteRecordRaw[] = [
         path: "dashboard",
         name: "dashboard",
         component: () => import("@/views/DashboardView.vue"),
-        meta: { title: "运营摘要", permission: "admin:dashboard:read" },
+        meta: menuMeta("/dashboard"),
       },
       {
         path: "admin-users",
         name: "admin-users",
         component: () => import("@/views/AdminUsersView.vue"),
-        meta: { title: "管理员账号", permission: "admin:user:manage" },
+        meta: menuMeta("/admin-users"),
       },
       {
         path: "merchant-applications",
         name: "merchant-applications",
         component: () => import("@/views/MerchantApplicationsView.vue"),
-        meta: {
-          title: "商户申请",
-          permission: "admin:merchant-application:review",
-        },
+        meta: menuMeta("/merchant-applications"),
       },
       {
         path: "shops",
         name: "shops",
         component: () => import("@/views/ShopsView.vue"),
-        meta: { title: "门店治理", permission: "admin:shop:govern" },
+        meta: menuMeta("/shops"),
       },
       {
         path: "voucher-reviews",
         name: "voucher-reviews",
         component: () => import("@/views/VoucherReviewsView.vue"),
-        meta: { title: "团购券审核", permission: "admin:voucher:review" },
+        meta: menuMeta("/voucher-reviews"),
       },
       {
         path: "finance",
         name: "finance",
         component: () => import("@/views/FinanceView.vue"),
-        meta: { title: "资金账本", permission: "admin:commission:manage" },
+        meta: menuMeta("/finance"),
       },
       {
         path: "orders",
         name: "orders",
         component: () => import("@/views/OrdersView.vue"),
-        meta: { title: "订单查询", permission: "admin:trade:read" },
+        meta: menuMeta("/orders"),
       },
       {
         path: "refunds",
         name: "refunds",
         component: () => import("@/views/RefundsView.vue"),
-        meta: { title: "退款处理", permission: "admin:refund:manage" },
+        meta: menuMeta("/refunds"),
       },
       {
         path: "customer-service",
         name: "customer-service",
         component: () => import("@/views/CustomerServiceView.vue"),
-        meta: { title: "客服工单", permission: "admin:customer-service:read" },
+        meta: menuMeta("/customer-service"),
       },
       {
         path: "redemptions",
         name: "redemptions",
         component: () => import("@/views/RedemptionsView.vue"),
-        meta: { title: "核销审计", permission: "admin:trade:read" },
+        meta: menuMeta("/redemptions"),
       },
       {
         path: "settlements",
         name: "settlements",
         component: () => import("@/views/SettlementsView.vue"),
-        meta: { title: "结算批次", permission: "admin:settlement:manage" },
+        meta: menuMeta("/settlements"),
       },
       {
         path: "audit-logs",
         name: "audit-logs",
         component: () => import("@/views/AuditLogsView.vue"),
-        meta: { title: "操作审计", permission: "admin:audit:read" },
+        meta: menuMeta("/audit-logs"),
+      },
+      {
+        path: "ai/config",
+        name: "ai-config",
+        component: () => import("@/views/AiConfigView.vue"),
+        meta: menuMeta("/ai/config"),
+      },
+      {
+        path: "ai/releases",
+        name: "ai-releases",
+        component: () => import("@/views/AiReleasesView.vue"),
+        meta: menuMeta("/ai/releases"),
+      },
+      {
+        path: "monitor",
+        name: "monitor",
+        component: () => import("@/views/MonitorView.vue"),
+        meta: menuMeta("/monitor"),
+      },
+      {
+        path: "alerts",
+        name: "alerts",
+        component: () => import("@/views/AlertsView.vue"),
+        meta: menuMeta("/alerts"),
+      },
+      {
+        path: "diagnostics",
+        name: "diagnostics",
+        component: () => import("@/views/DiagnosticsView.vue"),
+        meta: menuMeta("/diagnostics"),
       },
       {
         path: "forbidden",
@@ -128,6 +158,7 @@ export function createAppRouter(pinia: Pinia) {
   const router = createRouter({ history, routes });
   router.beforeEach(async (to) => {
     const auth = useAuthStore(pinia);
+    if (controlEnabled && !auth.initialized) await auth.initialize();
     if (to.meta.public) {
       if (!auth.isAuthenticated) return true;
       try {
@@ -150,6 +181,7 @@ export function createAppRouter(pinia: Pinia) {
       return "/force-password";
     if (!auth.forcePasswordChange && to.name === "force-password")
       return "/dashboard";
+    if (to.meta.controlOnly && !monitoringEnabled) return "/forbidden";
     if (!auth.hasPermission(to.meta.permission)) return "/forbidden";
     return true;
   });

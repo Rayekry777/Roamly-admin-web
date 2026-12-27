@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import ListToolbar from "@/components/admin/ListToolbar.vue";
 import { View, Refresh } from "@element-plus/icons-vue";
 import {
   ElButton,
@@ -41,6 +42,7 @@ const detailLoading = ref(false);
 const statuses: { value: OrderStatus; label: string }[] = [
   { value: "PENDING_PAYMENT", label: "待支付" },
   { value: "PAID", label: "已支付" },
+  { value: "COMPLETED", label: "已完成" },
   { value: "CANCELED", label: "已取消" },
   { value: "REFUNDING", label: "退款中" },
   { value: "REFUNDED", label: "已退款" },
@@ -97,6 +99,7 @@ function statusLabel(value: OrderStatus): string {
 }
 
 onMounted(load);
+const compactColumns = ref(window.innerWidth <= 768);
 </script>
 
 <template>
@@ -126,8 +129,17 @@ onMounted(load);
       </div>
     </section>
     <section class="governance-table">
+      <ListToolbar
+        v-model:compact="compactColumns"
+        :loading="loading"
+        :rows="rows"
+        title="订单明细"
+        hint="人民币 · 逐条查看付款与取消时间"
+        @refresh="load"
+      />
       <ElTable
         v-loading="loading"
+        highlight-current-row
         :data="rows"
         row-key="id"
         empty-text="暂无订单"
@@ -140,7 +152,10 @@ onMounted(load);
             </div></template
           ></ElTableColumn
         >
-        <ElTableColumn label="商品 / 门店" min-width="220"
+        <ElTableColumn
+          v-if="!compactColumns"
+          label="商品 / 门店"
+          min-width="220"
           ><template #default="scope"
             ><div class="governance-row-main">
               <strong>{{ scope.row.productTitle }}</strong
@@ -148,7 +163,12 @@ onMounted(load);
             </div></template
           ></ElTableColumn
         >
-        <ElTableColumn prop="quantity" label="数量" width="80" />
+        <ElTableColumn
+          v-if="!compactColumns"
+          prop="quantity"
+          label="数量"
+          width="80"
+        />
         <ElTableColumn label="实付（分）" width="120"
           ><template #default="scope">{{
             scope.row.payAmount
@@ -161,7 +181,12 @@ onMounted(load);
             }}</ElTag></template
           ></ElTableColumn
         >
-        <ElTableColumn prop="createdTime" label="下单时间" min-width="180" />
+        <ElTableColumn
+          v-if="!compactColumns"
+          prop="createdTime"
+          label="下单时间"
+          min-width="180"
+        />
         <ElTableColumn label="操作" width="84" fixed="right"
           ><template #default="scope"
             ><ElButton

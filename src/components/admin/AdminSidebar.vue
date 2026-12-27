@@ -1,15 +1,27 @@
 <script setup lang="ts">
 import { Compass, Fold } from "@element-plus/icons-vue";
 import { ElIcon } from "element-plus";
+import { computed } from "vue";
+import { groups } from "@/navigation/menu";
 import type { MenuItem } from "@/navigation/menu";
 
-defineProps<{
+const props = defineProps<{
   menu: MenuItem[];
   activePath: string;
   collapsed: boolean;
   mobileOpen: boolean;
 }>();
 
+const navigation = computed(() =>
+  groups
+    .map((g) => ({
+      label: g.label,
+      items: g.paths.flatMap((path) =>
+        props.menu.filter((item) => item.path === path),
+      ),
+    }))
+    .filter((g) => g.items.length),
+);
 const emit = defineEmits<{
   navigate: [path: string];
   toggle: [];
@@ -24,24 +36,33 @@ const emit = defineEmits<{
     aria-label="关闭导航"
     @click="emit('closeMobile')"
   />
-  <aside class="admin-sidebar" :class="{ 'admin-sidebar--open': mobileOpen }">
+  <aside
+    class="admin-sidebar"
+    :class="{ 'admin-sidebar--open': mobileOpen }"
+    @keydown.esc="emit('closeMobile')"
+  >
     <div class="admin-brand">
       <span class="admin-brand__mark"><Compass /></span>
       <span v-if="!collapsed" class="admin-brand__name">Roamly</span>
     </div>
     <nav class="admin-nav" aria-label="管理导航">
-      <button
-        v-for="(item, index) in menu"
-        :key="item.path"
-        class="admin-nav__item list-stagger"
-        :class="{ 'admin-nav__item--active': activePath === item.path }"
-        :style="{ animationDelay: `${Math.min(index, 5) * 24}ms` }"
-        :title="collapsed ? item.label : undefined"
-        @click="emit('navigate', item.path)"
-      >
-        <ElIcon><component :is="item.icon" /></ElIcon>
-        <span v-if="!collapsed">{{ item.label }}</span>
-      </button>
+      <section v-for="group in navigation" :key="group.label" class="nav-group">
+        <p v-if="!collapsed">{{ group.label }}</p>
+        <button
+          v-for="(item, index) in group.items"
+          :key="item.path"
+          :aria-label="item.label"
+          :aria-current="activePath === item.path ? 'page' : undefined"
+          class="admin-nav__item list-stagger"
+          :class="{ 'admin-nav__item--active': activePath === item.path }"
+          :style="{ animationDelay: `${Math.min(index, 5) * 24}ms` }"
+          :title="collapsed ? item.label : undefined"
+          @click="emit('navigate', item.path)"
+        >
+          <ElIcon><component :is="item.icon" /></ElIcon>
+          <span v-if="!collapsed">{{ item.label }}</span>
+        </button>
+      </section>
     </nav>
     <button
       class="admin-sidebar__fold"
@@ -106,8 +127,22 @@ const emit = defineEmits<{
   letter-spacing: -0.02em;
 }
 
+.nav-group {
+  display: grid;
+  gap: 2px;
+}
+.nav-group p {
+  margin: 12px 13px 5px;
+  color: #a39fb6;
+  font-size: 11px;
+  font-weight: 650;
+  letter-spacing: 0.08em;
+}
 .admin-nav {
   display: grid;
+  overflow-y: auto;
+  scrollbar-width: thin;
+  scrollbar-color: #46445a transparent;
   gap: 4px;
   padding: 16px 10px;
 }
@@ -116,7 +151,7 @@ const emit = defineEmits<{
 .admin-sidebar__fold {
   display: flex;
   align-items: center;
-  height: 42px;
+  height: 38px;
   padding: 0 13px;
   color: rgb(255 255 255 / 68%);
   background: transparent;
@@ -152,12 +187,14 @@ const emit = defineEmits<{
     position: fixed;
     left: 0;
     width: 240px;
+    visibility: hidden;
     transform: translateX(-100%);
     transition: transform var(--roamly-motion-slow)
       cubic-bezier(0.22, 1, 0.36, 1);
   }
 
   .admin-sidebar--open {
+    visibility: visible;
     transform: translateX(0);
   }
 

@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import ListToolbar from "@/components/admin/ListToolbar.vue";
 import {
   CircleCheck,
   CloseBold,
@@ -274,6 +275,7 @@ function ruleText(
 }
 
 onMounted(load);
+const compactColumns = ref(window.innerWidth <= 768);
 </script>
 
 <template>
@@ -315,8 +317,17 @@ onMounted(load);
     </section>
 
     <section class="governance-table">
+      <ListToolbar
+        v-model:compact="compactColumns"
+        :loading="loading"
+        :rows="rows"
+        title="待查团购券"
+        hint="审核时请核对原价、售价和适用范围"
+        @refresh="load"
+      />
       <ElTable
         v-loading="loading"
+        highlight-current-row
         :data="rows"
         row-key="id"
         empty-text="暂无待审核团购券"
@@ -333,7 +344,7 @@ onMounted(load);
             </div>
           </template>
         </ElTableColumn>
-        <ElTableColumn label="券型" width="110">
+        <ElTableColumn v-if="!compactColumns" label="券型" width="110">
           <template #default="scope">{{ scope.row.productTypeLabel }}</template>
         </ElTableColumn>
         <ElTableColumn label="售价 / 原价" width="150">
@@ -353,7 +364,7 @@ onMounted(load);
             >
           </template>
         </ElTableColumn>
-        <ElTableColumn label="销售状态" width="112">
+        <ElTableColumn v-if="!compactColumns" label="销售状态" width="112">
           <template #default="scope">
             <ElTag
               v-if="scope.row.saleStatus"
@@ -361,13 +372,15 @@ onMounted(load);
               effect="light"
               >{{
                 scope.row.saleStatusLabel ||
-                voucherSaleStatusLabels[scope.row.saleStatus]
+                voucherSaleStatusLabels[
+                  scope.row.saleStatus as keyof typeof voucherSaleStatusLabels
+                ]
               }}</ElTag
             >
             <span v-else class="text-muted">未上架</span>
           </template>
         </ElTableColumn>
-        <ElTableColumn label="提交时间" min-width="160">
+        <ElTableColumn v-if="!compactColumns" label="提交时间" min-width="160">
           <template #default="scope">{{
             formatReviewTime(scope.row.submittedAt)
           }}</template>

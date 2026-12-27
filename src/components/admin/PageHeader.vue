@@ -35,7 +35,10 @@ defineProps<{
 }
 
 .page-header__copy p {
-  margin-bottom: 5px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 6px;
   color: var(--roamly-muted);
   font-size: 13px;
 }
@@ -74,6 +77,31 @@ defineProps<{
 
   .page-header__actions :deep(.el-button) {
     white-space: nowrap;
+  }
+}
+.page-header__copy p:before {
+  content: "";
+  width: 14px;
+  height: 3px;
+  border-radius: 4px;
+  background: var(--roamly-accent);
+}
+.page-header__actions {
+  flex-wrap: wrap;
+}
+@media (max-width: 600px) {
+  .page-header {
+    flex-wrap: wrap;
+  }
+  .page-header__actions {
+    max-width: 100%;
+    flex-direction: row;
+    justify-content: flex-start;
+    align-items: center;
+  }
+  .page-header__meta {
+    white-space: normal;
+    overflow-wrap: anywhere;
   }
 }
 </style>

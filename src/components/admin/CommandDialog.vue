@@ -26,16 +26,22 @@ const emit = defineEmits<{
 
 <template>
   <ElDialog
+    append-to-body
     :model-value="modelValue"
     :title="title"
     :width="width"
+    :close-on-click-modal="false"
+    :close-on-press-escape="!loading"
+    :show-close="!loading"
     destroy-on-close
     @update:model-value="emit('update:modelValue', $event)"
   >
     <slot />
     <template #footer>
       <div class="command-dialog__footer">
-        <ElButton @click="emit('update:modelValue', false)">取消</ElButton>
+        <ElButton :disabled="loading" @click="emit('update:modelValue', false)"
+          >取消</ElButton
+        >
         <ElButton
           :type="danger ? 'danger' : 'primary'"
           :loading="loading"

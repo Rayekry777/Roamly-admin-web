@@ -17,6 +17,8 @@ const emit = defineEmits<{ "update:modelValue": [value: boolean] }>();
     :model-value="modelValue"
     :size="size ?? '560px'"
     class="admin-detail-drawer"
+    destroy-on-close
+    :close-on-click-modal="false"
     @update:model-value="emit('update:modelValue', $event)"
   >
     <template #header>
@@ -32,7 +34,11 @@ const emit = defineEmits<{ "update:modelValue": [value: boolean] }>();
 </template>
 
 <style>
+.admin-detail-drawer {
+  max-width: 100vw;
+}
 .admin-detail-drawer .el-drawer__header {
+  background: #f9f9ff;
   padding: 18px 22px 14px;
   margin: 0;
   border-bottom: 1px solid var(--roamly-border);
