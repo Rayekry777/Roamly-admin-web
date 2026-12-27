@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { controlEnabled, envName } from "@/api/scope";
 import { Compass, Lock } from "@element-plus/icons-vue";
 import {
   ElButton,
@@ -61,7 +62,8 @@ async function submit(): Promise<void> {
   submitting.value = true;
   try {
     await changeAdminPassword(form.currentPassword, form.newPassword);
-    auth.clearSession();
+    if (controlEnabled) await auth.logout();
+    else auth.clearSession();
     ElMessage.success("密码已修改，请重新登录");
     await router.replace("/login");
   } catch (error) {
@@ -88,7 +90,13 @@ async function signOut(): Promise<void> {
         </div>
       </header>
       <p class="password-panel__notice">
-        当前账号使用初始或重置密码，修改后将退出全部管理端会话。
+        {{
+          controlEnabled
+            ? "当前环境为" +
+              envName(auth.environment) +
+              "。请修改该环境的本地账号密码，统一登录密码不变。"
+            : "当前账号使用初始或重置密码，修改后将退出全部管理端会话。"
+        }}
       </p>
       <ElForm
         ref="formRef"
@@ -228,5 +236,11 @@ async function signOut(): Promise<void> {
     border: 0;
     box-shadow: none;
   }
+}
+.password-panel {
+  border-top: 4px solid var(--roamly-accent);
+}
+.password-page {
+  background: linear-gradient(140deg, #f0efff 20%, #f5f6fa 75%);
 }
 </style>

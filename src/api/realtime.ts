@@ -1,3 +1,4 @@
+import { apiBase, controlEnabled, currentScope } from "./scope";
 import { http } from "./client";
 
 interface EventTicket {
@@ -21,9 +22,14 @@ export function startAdminRealtime(options: {
   let source: EventSource | undefined;
   let retryTimer: ReturnType<typeof setTimeout> | undefined;
   let fallbackTimer: ReturnType<typeof setInterval> | undefined;
-  const baseUrl = import.meta.env.VITE_API_BASE_URL ?? "/api";
+  const scope = currentScope();
+  const baseUrl = controlEnabled ? scope.baseURL : apiBase;
   const eventTypes = [
     "connected",
+    "ALERT_CREATED",
+    "ALERT_RESOLVED",
+    "AI_CONFIG_UPDATED",
+    "CUSTOMER_SERVICE_UPDATED",
     "PAYMENT_UPDATED",
     "REFUND_UPDATED",
     "VOUCHER_REDEEMED",
@@ -37,7 +43,7 @@ export function startAdminRealtime(options: {
     fallbackTimer = undefined;
   };
   const schedule = (delay = 2_000) => {
-    if (stopped || retryTimer) return;
+    if (stopped || scope.signal.aborted || retryTimer) return;
     options.onState?.("fallback");
     if (!fallbackTimer)
       fallbackTimer = setInterval(
@@ -50,13 +56,21 @@ export function startAdminRealtime(options: {
     }, delay);
   };
   const connect = async () => {
-    if (stopped) return;
+    if (stopped || scope.signal.aborted) return;
     try {
-      const ticket = await http.post<EventTicket>("/v1/admin/event-tickets");
-      if (stopped) return;
+      const ticket = await http.post<EventTicket, EventTicket>(
+        "/v1/admin/event-tickets",
+      );
+      if (stopped || scope.signal.aborted) return;
       const url = `${baseUrl.replace(/\/$/, "")}/v1/admin/events?ticket=${encodeURIComponent(ticket.ticket)}`;
-      source = new EventSource(url);
+      source = new EventSource(
+        url +
+          (controlEnabled
+            ? "&contextId=" + encodeURIComponent(scope.contextId || "")
+            : ""),
+      );
       const handle = (message: MessageEvent<string>) => {
+        if (stopped || scope.signal.aborted) return;
         try {
           options.onEvent(JSON.parse(message.data) as AdminRealtimeEvent);
         } catch {
@@ -65,6 +79,7 @@ export function startAdminRealtime(options: {
       };
       eventTypes.forEach((type) => source?.addEventListener(type, handle));
       source.onopen = () => {
+        if (stopped || scope.signal.aborted) return;
         clearFallback();
         options.onState?.("connected");
       };
@@ -78,11 +93,50 @@ export function startAdminRealtime(options: {
     }
   };
   void connect();
-  return () => {
+  const stop = () => {
+    scope.signal.removeEventListener("abort", stop);
     stopped = true;
     if (retryTimer) clearTimeout(retryTimer);
     clearFallback();
     source?.close();
     source = undefined;
   };
+  scope.signal.addEventListener("abort", stop, { once: true });
+  return stop;
+}
+/** 告警流属于常驻控制端；业务机离线时仍可收到通知。 */
+export function startAlertStream(refresh: () => void) {
+  const scope = currentScope();
+  if (!controlEnabled || !scope.contextId) return () => {};
+  const endpoint =
+    scope.baseURL +
+    "/alert-events?contextId=" +
+    encodeURIComponent(scope.contextId);
+  let stopped = false;
+  let timer: number | undefined;
+  let source: EventSource | undefined;
+  function update() {
+    if (!stopped && !scope.signal.aborted) refresh();
+  }
+  function connect() {
+    if (stopped || scope.signal.aborted) return;
+    source = new EventSource(endpoint);
+    source.onopen = update;
+    source.addEventListener("ALERT_CREATED", update);
+    source.addEventListener("ALERT_RESOLVED", update);
+    source.onerror = () => {
+      source?.close();
+      if (!scope.signal.aborted && !stopped)
+        timer = window.setTimeout(connect, 10000);
+    };
+  }
+  function close() {
+    stopped = true;
+    window.clearTimeout(timer);
+    source?.close();
+    scope.signal.removeEventListener("abort", close);
+  }
+  scope.signal.addEventListener("abort", close, { once: true });
+  connect();
+  return close;
 }

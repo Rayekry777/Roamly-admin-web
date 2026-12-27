@@ -3,6 +3,9 @@ import { WarningFilled } from "@element-plus/icons-vue";
 import { ElButton } from "element-plus";
 import { useRouter } from "vue-router";
 
+import { useAuthStore } from "@/stores/auth";
+import { envName } from "@/api/scope";
+const auth = useAuthStore();
 const router = useRouter();
 </script>
 
@@ -10,7 +13,10 @@ const router = useRouter();
   <section class="forbidden">
     <WarningFilled />
     <h1>无权访问此页面</h1>
-    <p>当前管理员角色未获得对应权限。</p>
+    <p>
+      {{ envName(auth.environment) }} ·
+      {{ auth.current?.roleLabel }} 未获得访问权限。
+    </p>
     <ElButton type="primary" @click="router.push('/dashboard')"
       >返回运营摘要</ElButton
     >
@@ -21,6 +27,10 @@ const router = useRouter();
 .forbidden {
   display: grid;
   min-height: 56vh;
+  padding: 24px;
+  border-radius: 8px;
+  background: white;
+  border: 1px solid var(--roamly-border);
   text-align: center;
   place-content: center;
   justify-items: center;

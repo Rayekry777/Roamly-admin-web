@@ -9,7 +9,7 @@ export type FinanceSummary = {
   settledAmount: number;
 };
 export const getFinanceSummary = () =>
-  http.get<FinanceSummary>("/v1/admin/finance/summary");
+  http.get<FinanceSummary, FinanceSummary>("/v1/admin/finance/summary");
 export type LedgerPage = {
   items: Array<{
     id: string;
@@ -25,5 +25,7 @@ export type LedgerPage = {
   total: number;
 };
 export const listLedger = (page = 1, size = 20) =>
-  http.get<LedgerPage>("/v1/admin/ledger-entries", { params: { page, size } });
+  http.get<LedgerPage, LedgerPage>("/v1/admin/ledger-entries", {
+    params: { page, size },
+  });
 export const exportLedger = () => postBinary("/v1/admin/ledger/export");

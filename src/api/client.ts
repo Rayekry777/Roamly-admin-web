@@ -1,5 +1,6 @@
 import axios, { AxiosError, type AxiosInstance } from "axios";
 
+import { apiBase, cloudDirect, controlEnabled, requestScope } from "./scope";
 import type { ErrorResult, Result } from "@/types/http";
 import { clearAdminToken, readAdminToken } from "@/utils/session";
 
@@ -54,6 +55,19 @@ export function mapHttpError(error: unknown): ApiError {
     return new ApiError(0, "NETWORK_ERROR", "网络连接失败，请检查服务状态");
   const status = error.response.status;
   const body = error.response.data;
+  if (
+    cloudDirect &&
+    status === 404 &&
+    /^\/(health\/summary|metrics|logs|diagnostics|alerts)$/.test(
+      error.config?.url ?? "",
+    )
+  ) {
+    return new ApiError(
+      404,
+      "MONITOR_UNAVAILABLE",
+      "当前微服务环境尚未提供此监控接口（404）",
+    );
+  }
   if (isErrorResult(body)) {
     return new ApiError(
       status,
@@ -65,19 +79,49 @@ export function mapHttpError(error: unknown): ApiError {
   return new ApiError(status, "RESPONSE_CONTRACT_INVALID", "服务响应格式异常");
 }
 
-export function createHttpClient(
-  baseURL = import.meta.env.VITE_API_BASE_URL ?? "/api",
-): AxiosInstance {
+const staleScope = () =>
+  new ApiError(0, "SCOPE_CHANGED", "已切换环境，旧请求未更新页面");
+export function createHttpClient(baseURL = apiBase): AxiosInstance {
   const client = axios.create({ baseURL, timeout: 10_000 });
-  client.interceptors.request.use((config) => {
-    const token = readAdminToken();
-    if (token) config.headers.Authorization = `Bearer ${token}`;
-    return config;
-  });
+  client.interceptors.request.use(
+    (config) => {
+      if (controlEnabled) {
+        const scope = requestScope(config.method || "get", baseURL);
+        if (
+          !scope ||
+          !config.url?.startsWith("/") ||
+          config.url.startsWith("//")
+        )
+          throw new ApiError(400, "INVALID_SCOPE", "请求环境不正确");
+        config.headers.delete("Authorization");
+        config.headers.set(scope.headers);
+        config.signal = scope.signal;
+        config.baseURL = scope.baseURL;
+        return config;
+      }
+      if (
+        cloudDirect &&
+        /^\/(?:alerts\/|channels(?:\/|$)|rules(?:\/|$)|maintenance(?:\/|$)|control(?:\/|$))/.test(
+          config.url || "",
+        )
+      ) {
+        throw new ApiError(403, "READ_ONLY", "微服务直连仅开放监控查询");
+      }
+      const token = readAdminToken();
+      if (token) config.headers.Authorization = `Bearer ${token}`;
+      return config;
+    },
+    (error: unknown) => {
+      throw error;
+    },
+    { synchronous: true },
+  );
   client.interceptors.response.use(
     (response) => {
+      if (response.config.signal?.aborted) throw staleScope();
       if (response.status === 204) return undefined;
-      if (!isResult(response.data)) {
+      const body: unknown = response.data;
+      if (!isResult(body)) {
         throw new ApiError(
           response.status,
           "RESPONSE_CONTRACT_INVALID",
@@ -87,6 +131,11 @@ export function createHttpClient(
       return response.data.data;
     },
     (error: unknown) => {
+      if (
+        axios.isCancel(error) ||
+        (axios.isAxiosError(error) && error.config?.signal?.aborted)
+      )
+        return Promise.reject(staleScope());
       const mapped = mapHttpError(error);
       handleUnauthorized(mapped);
       return Promise.reject(mapped);
@@ -138,20 +187,25 @@ export async function mapBinaryHttpError(error: unknown): Promise<ApiError> {
 
 export async function getBinary(
   path: string,
-  baseURL = import.meta.env.VITE_API_BASE_URL ?? "/api",
+  baseURL = apiBase,
 ): Promise<Blob> {
+  const scope = requestScope("get", baseURL);
   try {
     const response = await axios.get<Blob>(path, {
-      baseURL,
       timeout: 10_000,
       responseType: "blob",
-      headers: readAdminToken()
-        ? { Authorization: `Bearer ${readAdminToken()}` }
-        : undefined,
+      ...(scope ?? {
+        baseURL,
+        headers: readAdminToken()
+          ? { Authorization: "Bearer " + readAdminToken() }
+          : undefined,
+      }),
     });
+    if (scope?.signal.aborted) throw staleScope();
     return response.data;
   } catch (error) {
     const mapped = await mapBinaryHttpError(error);
+    if (scope?.signal.aborted) throw staleScope();
     handleUnauthorized(mapped);
     throw mapped;
   }
@@ -160,20 +214,25 @@ export async function getBinary(
 export async function postBinary(
   path: string,
   data?: unknown,
-  baseURL = import.meta.env.VITE_API_BASE_URL ?? "/api",
+  baseURL = apiBase,
 ): Promise<Blob> {
+  const scope = requestScope("post", baseURL);
   try {
     const response = await axios.post<Blob>(path, data, {
-      baseURL,
       timeout: 30_000,
       responseType: "blob",
-      headers: readAdminToken()
-        ? { Authorization: `Bearer ${readAdminToken()}` }
-        : undefined,
+      ...(scope ?? {
+        baseURL,
+        headers: readAdminToken()
+          ? { Authorization: "Bearer " + readAdminToken() }
+          : undefined,
+      }),
     });
+    if (scope?.signal.aborted) throw staleScope();
     return response.data;
   } catch (error) {
     const mapped = await mapBinaryHttpError(error);
+    if (scope?.signal.aborted) throw staleScope();
     handleUnauthorized(mapped);
     throw mapped;
   }
