@@ -6,7 +6,7 @@ import {
   type RouteRecordRaw,
 } from "vue-router";
 
-import { multiEnv, monitoringEnabled } from "@/api/scope";
+import { cloudDirect, multiEnv, monitoringEnabled } from "@/api/scope";
 import { menuMeta } from "@/navigation/menu";
 import { useAuthStore } from "@/stores/auth";
 
@@ -116,16 +116,46 @@ export const routes: RouteRecordRaw[] = [
         meta: menuMeta("/ai/config"),
       },
       {
+        path: "ai/workbench",
+        name: "ai-workbench",
+        component: () => import("@/views/AiWorkbenchView.vue"),
+        meta: menuMeta("/ai/workbench"),
+      },
+      {
         path: "ai/releases",
         name: "ai-releases",
         component: () => import("@/views/AiReleasesView.vue"),
         meta: menuMeta("/ai/releases"),
       },
       {
+        path: "subscriptions",
+        name: "subscriptions",
+        component: () => import("@/views/SubscriptionsView.vue"),
+        meta: menuMeta("/subscriptions"),
+      },
+      {
+        path: "storage",
+        name: "storage",
+        component: () => import("@/views/StorageView.vue"),
+        meta: menuMeta("/storage"),
+      },
+      {
         path: "monitor",
         name: "monitor",
         component: () => import("@/views/MonitorView.vue"),
         meta: menuMeta("/monitor"),
+      },
+      {
+        path: "containers",
+        name: "containers",
+        component: () => import("@/views/ContainersView.vue"),
+        meta: menuMeta("/containers"),
+      },
+      {
+        path: "nacos",
+        name: "nacos",
+        component: () => import("@/views/NacosView.vue"),
+        meta: menuMeta("/nacos"),
       },
       {
         path: "alerts",
@@ -181,6 +211,7 @@ export function createAppRouter(pinia: Pinia) {
       return "/force-password";
     if (!auth.forcePasswordChange && to.name === "force-password")
       return "/dashboard";
+    if (to.name === "nacos" && !cloudDirect) return "/forbidden";
     if (to.meta.controlOnly && !monitoringEnabled) return "/forbidden";
     if (!auth.hasPermission(to.meta.permission)) return "/forbidden";
     return true;

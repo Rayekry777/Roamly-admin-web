@@ -15,8 +15,10 @@ import {
   Monitor,
   Bell,
   FirstAidKit,
+  Box,
+  SetUp,
 } from "@element-plus/icons-vue";
-import { monitoringEnabled } from "@/api/scope";
+import { cloudDirect, monitoringEnabled } from "@/api/scope";
 import type { Component } from "vue";
 
 export interface MenuItem {
@@ -107,16 +109,48 @@ export const adminMenu: MenuItem[] = [
     icon: MagicStick,
   },
   {
+    path: "/ai/workbench",
+    label: "Agent 调试",
+    permission: "admin:ai:read",
+    icon: DataAnalysis,
+  },
+  {
     path: "/ai/releases",
     label: "版本与回滚",
     permission: "admin:ai:read",
     icon: Clock,
   },
   {
+    path: "/subscriptions",
+    label: "微信订阅",
+    permission: "admin:subscription:manage",
+    icon: Bell,
+  },
+  {
+    path: "/storage",
+    label: "存储中心",
+    permission: "admin:storage:read",
+    icon: Document,
+  },
+  {
     path: "/monitor",
     label: "运行健康",
     permission: "admin:monitor:read",
     icon: Monitor,
+    controlOnly: true,
+  },
+  {
+    path: "/containers",
+    label: "容器监控",
+    permission: "admin:monitor:read",
+    icon: Box,
+    controlOnly: true,
+  },
+  {
+    path: "/nacos",
+    label: "Nacos 配置",
+    permission: "admin:monitor:read",
+    icon: SetUp,
     controlOnly: true,
   },
   {
@@ -144,11 +178,15 @@ export const groups = [
     label: "交易与财务",
     paths: ["/orders", "/refunds", "/redemptions", "/finance", "/settlements"],
   },
-  { label: "AI 助手", paths: ["/ai/config", "/ai/releases"] },
+  { label: "AI 助手", paths: ["/ai/config", "/ai/workbench", "/ai/releases"] },
   {
     label: "系统管理",
     paths: [
+      "/subscriptions",
+      "/storage",
       "/monitor",
+      "/containers",
+      "/nacos",
       "/alerts",
       "/diagnostics",
       "/admin-users",
@@ -170,6 +208,8 @@ export function visibleMenu(permissions: readonly string[]): MenuItem[] {
   const allowed = new Set(permissions);
   return adminMenu.filter(
     (item) =>
-      allowed.has(item.permission) && (!item.controlOnly || monitoringEnabled),
+      allowed.has(item.permission) &&
+      (item.path !== "/nacos" || cloudDirect) &&
+      (!item.controlOnly || monitoringEnabled),
   );
 }

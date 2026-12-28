@@ -61,7 +61,7 @@ export const envName = (code: string = selected) =>
   code === "mono"
     ? "单体"
     : multiEnv || cloudDirect
-      ? "微服务 · 192.168.126.129"
+      ? "微服务 · " + (import.meta.env.VITE_ROAMLY_HOST || "192.168.126.129")
       : "微服务";
 
 const permissions: Record<string, string> = {
@@ -81,6 +81,9 @@ const permissions: Record<string, string> = {
   AI_EDIT: "ai:edit",
   AI_PUBLISH: "ai:publish",
   AI_ROLLBACK: "ai:rollback",
+  SUBSCRIPTION_MANAGE: "subscription:manage",
+  STORAGE_READ: "storage:read",
+  STORAGE_MANAGE: "storage:manage",
   MONITOR_READ: "monitor:read",
   DIAGNOSTIC_READ: "diagnostic:read",
   ALERT_ACK: "alert:ack",
