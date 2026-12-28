@@ -10,12 +10,7 @@ import {
   ElIcon,
 } from "element-plus";
 import { useRoute, useRouter } from "vue-router";
-import {
-  cloudDirect,
-  controlEnabled,
-  envName,
-  type Environment,
-} from "@/api/scope";
+import { cloudDirect, multiEnv, envName, type Environment } from "@/api/scope";
 import { useAuthStore } from "@/stores/auth";
 const auth = useAuthStore();
 const router = useRouter();
@@ -52,12 +47,13 @@ const route = useRoute();
         <ElBreadcrumbItem>{{ route.meta.title }}</ElBreadcrumbItem>
       </ElBreadcrumb>
     </div>
-    <span v-if="cloudDirect" class="env-switch direct-env">{{
+    <span v-if="cloudDirect && !multiEnv" class="env-switch direct-env">{{
       envName()
     }}</span>
     <ElDropdown
-      v-else-if="controlEnabled"
+      v-else-if="multiEnv"
       trigger="click"
+      @visible-change="(open: boolean) => open && auth.initialize(false)"
       @command="emit('choose', $event)"
     >
       <button
@@ -108,11 +104,13 @@ const route = useRoute();
         '告警中心，' +
         (alertCount == null
           ? '未获取'
-          : alertCount + (cloudDirect ? ' 条活跃告警' : ' 条未读'))
+          : alertCount + (cloudDirect && !multiEnv ? ' 条活跃告警' : ' 条未读'))
       "
       @click="router.push('/alerts')"
     >
-      <Bell /><span v-if="cloudDirect">{{ alertCount ?? "—" }}</span
+      <Bell /><span v-if="cloudDirect && !multiEnv">{{
+        alertCount ?? "—"
+      }}</span
       ><strong v-else-if="alertCount">{{
         alertCount > 99 ? "99+" : alertCount
       }}</strong>

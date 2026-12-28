@@ -1,12 +1,10 @@
 import { defineConfig, devices } from "@playwright/test";
 
-const unified = process.env.ROAMLY_E2E_CONTROL === "1";
-const port = unified ? 14371 : 4173;
+const port = 4173;
 export default defineConfig({
-  testIgnore: unified ? undefined : "**/control.spec.ts",
-  testMatch: unified ? "**/control.spec.ts" : "**/*.spec.ts",
+  testMatch: "**/*.spec.ts",
   testDir: "./e2e",
-  outputDir: unified ? "test-results/control" : "test-results/local",
+  outputDir: "test-results/local",
   fullyParallel: true,
   retries: 0,
   reporter: "list",
@@ -18,12 +16,9 @@ export default defineConfig({
     trace: "retain-on-failure",
   },
   webServer: {
-    command:
-      "pnpm preview --host 127.0.0.1 --port " +
-      port +
-      (unified ? " --outDir dist-control" : ""),
+    command: "pnpm preview --host 127.0.0.1 --port " + port,
     port,
-    reuseExistingServer: !process.env.ROAMLY_E2E_CONTROL,
+    reuseExistingServer: true,
   },
   projects: [
     { name: "desktop", use: { ...devices["Desktop Chrome"] } },

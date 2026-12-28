@@ -1,15 +1,19 @@
-const TOKEN_KEY = "roamly.admin.token";
+import { selected, multiEnv } from "@/api/scope";
+const TOKEN_KEY = multiEnv
+  ? "roamly.admin.token." + selected
+  : "roamly.admin.token";
+const storage = multiEnv ? window.sessionStorage : window.localStorage;
 
 export function readAdminToken(): string | null {
-  return window.localStorage.getItem(TOKEN_KEY);
+  return storage.getItem(TOKEN_KEY);
 }
 
 export function writeAdminToken(token: string): void {
-  window.localStorage.setItem(TOKEN_KEY, token);
+  storage.setItem(TOKEN_KEY, token);
 }
 
 export function clearAdminToken(): void {
-  window.localStorage.removeItem(TOKEN_KEY);
+  storage.removeItem(TOKEN_KEY);
 }
 
 export { TOKEN_KEY };

@@ -12,12 +12,7 @@ import {
 import { reactive, ref } from "vue";
 import { useRoute, useRouter } from "vue-router";
 
-import {
-  cloudDirect,
-  controlEnabled,
-  envName,
-  type Environment,
-} from "@/api/scope";
+import { cloudDirect, multiEnv, envName } from "@/api/scope";
 import { errorMessage } from "@/api/client";
 import { useAuthStore } from "@/stores/auth";
 
@@ -38,17 +33,6 @@ const rules = {
   password: [{ required: true, message: "请输入密码", trigger: "blur" }],
 };
 
-async function choose(code: Environment) {
-  if (auth.loading || !(await auth.choose(code))) return;
-  const path = route.query.redirect;
-  await router.replace(
-    auth.forcePasswordChange
-      ? "/force-password"
-      : typeof path === "string" && /^\/(?!\/)/.test(path)
-        ? path
-        : "/dashboard",
-  );
-}
 async function submit(): Promise<void> {
   await formRef.value?.validate();
   try {
@@ -115,44 +99,30 @@ async function submit(): Promise<void> {
         <div><strong>Roamly</strong><span>平台管理</span></div>
       </div>
       <div class="login-copy">
-        <h1 id="login-title">
-          {{ auth.principal ? "选择工作环境" : "登录运营工作台" }}
-        </h1>
-        <p v-if="cloudDirect">{{ envName() }}</p>
+        <h1 id="login-title">登录运营工作台</h1>
+        <p v-if="cloudDirect || multiEnv">{{ envName() }}</p>
       </div>
-      <section v-if="controlEnabled" class="login-options">
-        <p v-if="auth.issue" role="alert" class="error-text">
-          {{ auth.issue }}
+      <section v-if="multiEnv" class="login-options">
+        <p role="status">
+          {{
+            auth.issue ||
+            (auth.initialized
+              ? "请选择登录环境，账号和权限相互独立"
+              : "正在检测服务…")
+          }}
         </p>
-        <template v-if="auth.principal">
-          <p>{{ auth.principal }}，请选择本次操作的环境。</p>
-          <button
-            v-for="env in auth.environments"
-            :key="env.code"
-            class="workspace-link"
-            :disabled="auth.loading"
-            @click="choose(env.code)"
-          >
-            {{ env.name }}
-            <small>{{ env.online ? "可连接" : "查看离线状态" }} →</small>
-          </button>
-          <p v-if="!auth.environments.length">此账号尚未绑定工作环境。</p>
-          <ElButton text @click="auth.logout()">退出统一登录</ElButton>
-        </template>
-        <template v-else>
-          <p>使用平台统一身份登录，按环境验证操作权限。</p>
-          <a class="sso-login" href="/control/login">统一登录 →</a>
-          <ElButton
-            v-if="auth.issue"
-            text
-            :loading="auth.loading"
-            @click="auth.initialize(false)"
-            >重试</ElButton
-          >
-        </template>
+        <ElButton
+          v-for="env in auth.environments"
+          :key="env.code"
+          :type="env.code === auth.environment ? 'primary' : 'default'"
+          :disabled="!env.online || auth.loading"
+          @click="auth.choose(env.code)"
+        >
+          {{ env.name }} · {{ env.online ? "在线" : "离线" }}
+        </ElButton>
+        <ElButton text @click="auth.initialize(false)">重新检测</ElButton>
       </section>
       <ElForm
-        v-else
         ref="formRef"
         :model="form"
         :rules="rules"
@@ -192,6 +162,7 @@ async function submit(): Promise<void> {
           size="large"
           native-type="submit"
           :loading="auth.loading"
+          :disabled="multiEnv && (!auth.initialized || auth.offline)"
         >
           登录
         </ElButton>
@@ -317,32 +288,6 @@ async function submit(): Promise<void> {
 }
 .login-options .error-text {
   color: var(--roamly-danger);
-}
-.sso-login,
-.workspace-link {
-  display: flex;
-  align-items: center;
-  min-height: 46px;
-  justify-content: center;
-  padding: 12px 16px;
-  background: var(--roamly-primary);
-  color: white;
-  border: 0;
-  border-radius: 6px;
-  text-decoration: none;
-  font-weight: 600;
-  cursor: pointer;
-}
-.workspace-link {
-  justify-content: space-between;
-  color: var(--roamly-text);
-  background: #f5f5fd;
-}
-.workspace-link:hover {
-  background: #eceafb;
-}
-.workspace-link small {
-  color: #655ac8;
 }
 @media (min-width: 890px) {
   .login-page {

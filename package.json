@@ -9,7 +9,8 @@
     "pnpm": "11.x"
   },
   "scripts": {
-    "dev": "vite",
+    "dev": "node scripts/dev-cloud.mjs",
+    "dev:mono": "vite",
     "dev:cloud": "node scripts/dev-cloud.mjs",
     "build": "pnpm type-check && vite build",
     "preview": "vite preview",
@@ -18,7 +19,6 @@
     "format:check": "prettier --check .",
     "test": "vitest run",
     "test:e2e": "playwright test",
-    "test:control": "node scripts/test-control.mjs",
     "verify": "pnpm type-check && pnpm lint && pnpm test && vite build"
   },
   "dependencies": {

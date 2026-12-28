@@ -4,12 +4,10 @@ import { computed, onBeforeUnmount, onMounted, ref, watch } from "vue";
 import { useRoute, useRouter } from "vue-router";
 
 import {
-  controlEnabled,
   cloudDirect,
+  multiEnv,
   monitoringEnabled,
-  context,
   envName,
-  transitioning,
   type Environment,
 } from "@/api/scope";
 import { getAlerts } from "@/api/monitor";
@@ -19,11 +17,7 @@ import AdminSidebar from "@/components/admin/AdminSidebar.vue";
 import AdminTabs from "@/components/admin/AdminTabs.vue";
 import AdminTopbar from "@/components/admin/AdminTopbar.vue";
 import PageContainer from "@/components/admin/PageContainer.vue";
-import {
-  startAlertStream,
-  startAdminRealtime,
-  type AdminRealtimeEvent,
-} from "@/api/realtime";
+import { startAdminRealtime, type AdminRealtimeEvent } from "@/api/realtime";
 import { visibleMenu } from "@/navigation/menu";
 import { useAuthStore } from "@/stores/auth";
 
@@ -35,7 +29,6 @@ const mobileMenuOpen = ref(false);
 const menu = computed(() => visibleMenu(auth.current?.permissions ?? []));
 const tabs = ref<{ path: string; label: string }[]>([]);
 const realtimeState = ref<"connected" | "fallback">("fallback");
-let stopAlert: (() => void) | undefined;
 let stopRealtime: (() => void) | undefined;
 
 watch(
@@ -62,7 +55,7 @@ const {
 const alertCount = computed(() =>
   alertError.value
     ? undefined
-    : cloudDirect
+    : cloudDirect && !multiEnv
       ? alerts.value?.length
       : alerts.value?.filter((a) => !a.read).length,
 );
@@ -83,25 +76,14 @@ async function choose(env: Environment) {
   } catch {
     return;
   }
-  if (!(await auth.choose(env, true))) {
-    if (auth.issue) ElMessage.error(auth.issue);
-    return;
-  }
-  ElNotification.closeAll();
-  ElMessage.closeAll();
-  try {
-    await router.replace(
-      auth.forcePasswordChange ? "/force-password" : "/dashboard",
-    );
-  } finally {
-    transitioning.value = false;
-  }
+  if (!(await auth.choose(env, true)) && auth.issue)
+    ElMessage.error(auth.issue);
 }
 async function signOut(): Promise<void> {
   try {
     await auth.logout();
   } catch (e) {
-    ElMessage.error("退出请求失败，请检查统一会话。" + errorMessage(e));
+    ElMessage.error("退出请求失败，请检查当前环境的会话。" + errorMessage(e));
   }
   await router.replace("/login");
 }
@@ -121,7 +103,7 @@ function closeTab(path: string): void {
 }
 
 function onRealtimeEvent(event: AdminRealtimeEvent): void {
-  if (event.type === "connected") return;
+  if (event.type?.toLowerCase() === "connected") return;
   if (canAlert && event.type.startsWith("ALERT_")) void recount();
   if (event.type === "FALLBACK_REFRESH") {
     window.dispatchEvent(
@@ -153,11 +135,6 @@ function onRealtimeEvent(event: AdminRealtimeEvent): void {
 
 onMounted(() => {
   window.addEventListener("roamly-alert-count", recount);
-  if (controlEnabled && canAlert)
-    stopAlert = startAlertStream(() => {
-      void recount();
-      window.dispatchEvent(new Event("roamly-alert-updated"));
-    });
   if (auth.offline) return;
   stopRealtime = startAdminRealtime({
     onEvent: onRealtimeEvent,
@@ -169,7 +146,6 @@ onMounted(() => {
 });
 
 onBeforeUnmount(() => {
-  stopAlert?.();
   stopRealtime?.();
   window.removeEventListener("roamly-alert-count", recount);
 });
@@ -203,10 +179,8 @@ onBeforeUnmount(() => {
         @navigate="navigate"
         @close="closeTab"
       />
-      <div v-if="context?.offline" class="offline-notice" role="status">
-        当前环境离线，仅可查看监控和告警记录。<button
-          @click="choose(context.envCode)"
-        >
+      <div v-if="auth.offline" class="offline-notice" role="status">
+        当前环境离线，请检查连接。<button @click="auth.initialize(false)">
           重新连接
         </button>
       </div>

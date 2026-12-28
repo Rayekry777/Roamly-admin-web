@@ -5,9 +5,9 @@ import process from "node:process";
 import { cloudPlugin } from "./cloud-monitor.mjs";
 
 process.env.VITE_CLOUD_DIRECT = "true";
-process.env.VITE_CONTROL_ENABLED = "false";
+process.env.VITE_LOCAL_ENVIRONMENTS = "true";
 process.env.VITE_API_BASE_URL = "/api";
-// 单独的本地入口，不复用单体代理、旧令牌、模拟接口或已部署的控制端。
+// 仅本机开发可用。两个代理使用不同前缀，客户端不能指定任意上游。
 const server = await createServer({
   configFile: false,
   envFile: false,
@@ -22,6 +22,17 @@ const server = await createServer({
     strictPort: true,
     cors: false,
     proxy: {
+      "^/mono/v1/": {
+        target: "http://127.0.0.1:8081",
+        changeOrigin: true,
+        rewrite: (path) => path.slice(5),
+        configure(proxy) {
+          proxy.on("proxyReq", (upstream, request) => {
+            if (request.headers.origin === "http://127.0.0.1:5174")
+              upstream.removeHeader("origin");
+          });
+        },
+      },
       "^/api/v1/": {
         target: "http://192.168.126.129:18080",
         changeOrigin: true,

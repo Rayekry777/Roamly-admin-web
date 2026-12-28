@@ -6,7 +6,7 @@ import {
   type RouteRecordRaw,
 } from "vue-router";
 
-import { controlEnabled, monitoringEnabled } from "@/api/scope";
+import { multiEnv, monitoringEnabled } from "@/api/scope";
 import { menuMeta } from "@/navigation/menu";
 import { useAuthStore } from "@/stores/auth";
 
@@ -158,7 +158,7 @@ export function createAppRouter(pinia: Pinia) {
   const router = createRouter({ history, routes });
   router.beforeEach(async (to) => {
     const auth = useAuthStore(pinia);
-    if (controlEnabled && !auth.initialized) await auth.initialize();
+    if (multiEnv && !auth.initialized) await auth.initialize();
     if (to.meta.public) {
       if (!auth.isAuthenticated) return true;
       try {

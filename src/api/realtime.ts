@@ -1,4 +1,4 @@
-import { apiBase, controlEnabled, currentScope } from "./scope";
+import { apiBase, currentScope } from "./scope";
 import { http } from "./client";
 
 interface EventTicket {
@@ -23,7 +23,7 @@ export function startAdminRealtime(options: {
   let retryTimer: ReturnType<typeof setTimeout> | undefined;
   let fallbackTimer: ReturnType<typeof setInterval> | undefined;
   const scope = currentScope();
-  const baseUrl = controlEnabled ? scope.baseURL : apiBase;
+  const baseUrl = apiBase;
   const eventTypes = [
     "connected",
     "ALERT_CREATED",
@@ -63,12 +63,7 @@ export function startAdminRealtime(options: {
       );
       if (stopped || scope.signal.aborted) return;
       const url = `${baseUrl.replace(/\/$/, "")}/v1/admin/events?ticket=${encodeURIComponent(ticket.ticket)}`;
-      source = new EventSource(
-        url +
-          (controlEnabled
-            ? "&contextId=" + encodeURIComponent(scope.contextId || "")
-            : ""),
-      );
+      source = new EventSource(url);
       const handle = (message: MessageEvent<string>) => {
         if (stopped || scope.signal.aborted) return;
         try {
@@ -103,40 +98,4 @@ export function startAdminRealtime(options: {
   };
   scope.signal.addEventListener("abort", stop, { once: true });
   return stop;
-}
-/** 告警流属于常驻控制端；业务机离线时仍可收到通知。 */
-export function startAlertStream(refresh: () => void) {
-  const scope = currentScope();
-  if (!controlEnabled || !scope.contextId) return () => {};
-  const endpoint =
-    scope.baseURL +
-    "/alert-events?contextId=" +
-    encodeURIComponent(scope.contextId);
-  let stopped = false;
-  let timer: number | undefined;
-  let source: EventSource | undefined;
-  function update() {
-    if (!stopped && !scope.signal.aborted) refresh();
-  }
-  function connect() {
-    if (stopped || scope.signal.aborted) return;
-    source = new EventSource(endpoint);
-    source.onopen = update;
-    source.addEventListener("ALERT_CREATED", update);
-    source.addEventListener("ALERT_RESOLVED", update);
-    source.onerror = () => {
-      source?.close();
-      if (!scope.signal.aborted && !stopped)
-        timer = window.setTimeout(connect, 10000);
-    };
-  }
-  function close() {
-    stopped = true;
-    window.clearTimeout(timer);
-    source?.close();
-    scope.signal.removeEventListener("abort", close);
-  }
-  scope.signal.addEventListener("abort", close, { once: true });
-  connect();
-  return close;
 }

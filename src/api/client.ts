@@ -1,6 +1,6 @@
 import axios, { AxiosError, type AxiosInstance } from "axios";
 
-import { apiBase, cloudDirect, controlEnabled, requestScope } from "./scope";
+import { apiBase, cloudDirect, currentScope } from "./scope";
 import type { ErrorResult, Result } from "@/types/http";
 import { clearAdminToken, readAdminToken } from "@/utils/session";
 
@@ -85,20 +85,9 @@ export function createHttpClient(baseURL = apiBase): AxiosInstance {
   const client = axios.create({ baseURL, timeout: 10_000 });
   client.interceptors.request.use(
     (config) => {
-      if (controlEnabled) {
-        const scope = requestScope(config.method || "get", baseURL);
-        if (
-          !scope ||
-          !config.url?.startsWith("/") ||
-          config.url.startsWith("//")
-        )
-          throw new ApiError(400, "INVALID_SCOPE", "请求环境不正确");
-        config.headers.delete("Authorization");
-        config.headers.set(scope.headers);
-        config.signal = scope.signal;
-        config.baseURL = scope.baseURL;
-        return config;
-      }
+      config.signal = config.signal
+        ? AbortSignal.any([currentScope().signal, config.signal as AbortSignal])
+        : currentScope().signal;
       if (
         cloudDirect &&
         /^\/(?:alerts\/|channels(?:\/|$)|rules(?:\/|$)|maintenance(?:\/|$)|control(?:\/|$))/.test(
@@ -189,17 +178,16 @@ export async function getBinary(
   path: string,
   baseURL = apiBase,
 ): Promise<Blob> {
-  const scope = requestScope("get", baseURL);
+  const scope = currentScope();
   try {
     const response = await axios.get<Blob>(path, {
       timeout: 10_000,
       responseType: "blob",
-      ...(scope ?? {
-        baseURL,
-        headers: readAdminToken()
-          ? { Authorization: "Bearer " + readAdminToken() }
-          : undefined,
-      }),
+      signal: scope.signal,
+      baseURL,
+      headers: readAdminToken()
+        ? { Authorization: "Bearer " + readAdminToken() }
+        : undefined,
     });
     if (scope?.signal.aborted) throw staleScope();
     return response.data;
@@ -216,17 +204,16 @@ export async function postBinary(
   data?: unknown,
   baseURL = apiBase,
 ): Promise<Blob> {
-  const scope = requestScope("post", baseURL);
+  const scope = currentScope();
   try {
     const response = await axios.post<Blob>(path, data, {
       timeout: 30_000,
       responseType: "blob",
-      ...(scope ?? {
-        baseURL,
-        headers: readAdminToken()
-          ? { Authorization: "Bearer " + readAdminToken() }
-          : undefined,
-      }),
+      signal: scope.signal,
+      baseURL,
+      headers: readAdminToken()
+        ? { Authorization: "Bearer " + readAdminToken() }
+        : undefined,
     });
     if (scope?.signal.aborted) throw staleScope();
     return response.data;
