@@ -4,6 +4,7 @@ import { ElButton, ElPagination } from "element-plus";
 import { useRoute } from "vue-router";
 import { useAuthStore } from "@/stores/auth";
 import {
+  snapshotModel,
   readConfig,
   readRevision,
   readRelease,
@@ -38,6 +39,12 @@ const loading = ref(false),
   error = ref(""),
   detailIssue = ref(""),
   unresolved = ref("");
+const retiredModel = computed(
+  () =>
+    selected.value &&
+    (selected.value.config.main.model !== snapshotModel ||
+      selected.value.config.light.model !== snapshotModel),
+);
 const differencesFromCurrent = computed(() =>
   state.value && selected.value
     ? differences(state.value.config, selected.value.config)
@@ -258,6 +265,9 @@ onMounted(() => load(true));
             <p>此版 · {{ c.after }}</p>
           </div>
           <p v-if="!differencesFromCurrent.length">没有差异</p>
+          <p v-if="retiredModel" class="op-error">
+            此版本使用已停用的模型，仅供查看。请在当前模型上重新配置所需参数。
+          </p>
         </div>
       </template>
       <template #footer
@@ -265,6 +275,7 @@ onMounted(() => load(true));
           v-if="
             state &&
             selected &&
+            !retiredModel &&
             selected.kind !== 'DRAFT' &&
             selected.id !== state.activeRevision
           "

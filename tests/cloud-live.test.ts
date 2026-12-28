@@ -6,6 +6,8 @@ import { describe, expect, it, vi } from "vitest";
 import { createAppRouter } from "@/router";
 import { useAuthStore } from "@/stores/auth";
 import { cloudDirect } from "@/api/scope";
+import { readDiagnostics } from "@/api/ai";
+import AiWorkbench from "@/views/AiWorkbenchView.vue";
 import { getAlerts, getHealth, getLogs, metricDisplay } from "@/api/monitor";
 import { listAdminOrders } from "@/api/operations";
 import DashboardView from "@/views/DashboardView.vue";
@@ -56,6 +58,46 @@ describe.runIf(process.env.ROAMLY_CLOUD_LIVE === "1")("微服务真实联调", (
         );
       } finally {
         dashboard.unmount();
+      }
+      const diagnostics = await readDiagnostics();
+      expect(diagnostics.environment).toBe("cloud");
+      const feedback = process.env.ROAMLY_FEEDBACK;
+      if (feedback) {
+        const row = diagnostics.traces.find((t) => t.traceId === feedback);
+        expect(row?.outcome).toBe("PREVIEW");
+        expect(row?.episode).toBeTruthy();
+        expect(
+          diagnostics.traces.some(
+            (t) => t.episode === row?.episode && t.outcome === "QUANTITY",
+          ),
+        ).toBe(true);
+        const bench = mount(AiWorkbench, { global });
+        try {
+          const button = (name: string) =>
+            bench.findAll("button").find((b) => b.text() === name);
+          await vi.waitFor(
+            () =>
+              expect(
+                button("读取诊断")?.attributes("disabled"),
+              ).toBeUndefined(),
+            { timeout: 12000 },
+          );
+          await vi.waitFor(() => expect(bench.text()).toContain("生效版本"), {
+            timeout: 12000,
+          });
+          await button("读取诊断")!.trigger("click");
+          await vi.waitFor(() => expect(bench.text()).toContain(feedback), {
+            timeout: 12000,
+          });
+          await bench
+            .get('input[aria-label="筛选执行记录"]')
+            .setValue(feedback);
+          await button("回放本次会话")!.trigger("click");
+          expect(bench.get(".replay").text()).toContain("追问数量");
+          expect(bench.get(".replay").text()).toContain("待点击确认");
+        } finally {
+          bench.unmount();
+        }
       }
       const health = await getHealth();
       expect(

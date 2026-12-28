@@ -229,6 +229,7 @@ async function localProbe() {
     >
       <template #actions
         ><ElButton :loading="busy === '读取'" @click="load">重新读取</ElButton
+        ><RouterLink class="op-link" to="/ai/workbench">Agent 调试</RouterLink
         ><RouterLink class="op-link" to="/ai/releases"
           >版本与回滚 →</RouterLink
         ></template

@@ -3,7 +3,7 @@ import type { Environment } from "./scope";
 import type { PageResult } from "@/types/http";
 import { dailyLimitLabel } from "@/utils/ai-quota";
 
-export const snapshotModel = "deepseek-v4.1-flash-1017";
+export const snapshotModel = "deepseek-v4.1-flash-1214";
 export interface AiConfig {
   enabled: boolean;
   actionsEnabled: boolean;
@@ -288,3 +288,115 @@ export function releaseStatus(state: Release) {
 export function releaseKey(env: string, operator: string) {
   return "roamly.ai.pending." + env + "." + operator;
 }
+
+export type Target = "ACTIVE" | "DRAFT" | "BOTH";
+export type EvaluationItem = {
+  caseIndex: number;
+  side: Exclude<Target, "BOTH">;
+  revision: string;
+  engine: string;
+  caption: string;
+  reference?: string;
+  trace: { name: string; elapsedMs: number; ok: boolean }[];
+  model: string;
+  checksum: string;
+  warnings?: string[];
+  evidence?: string[];
+  allowed?: string[];
+  checks?: Record<string, boolean>;
+  status: string;
+  cards?: { kind: string; title: string; detail: string }[];
+  requests: number;
+  tokens?: number;
+  elapsedMs: number;
+  firstMs?: number;
+};
+export type Evaluation = {
+  evaluationId: string;
+  mandatory?: boolean;
+  gatePassed?: boolean;
+  lock?: number;
+  environment: Environment;
+  live: boolean;
+  status: string;
+  active: string;
+  startedAt: number;
+  items?: EvaluationItem[];
+  count: number;
+  target: Target;
+  chained: boolean;
+  stoppedSides?: string[];
+  city: string;
+};
+type Preview = {
+  previewId: string;
+  digest: string;
+  maxCalls: number;
+  count: number;
+  environment: Environment;
+  live: boolean;
+};
+export type ExecutionTrace = {
+  episode?: string;
+  sequence?: number;
+  cards?: number;
+  traceId: string;
+  at: number;
+  goal: string;
+  outcome: string;
+  elapsed: number;
+  revision: string;
+  steps: { name: string; ms: number; ok: boolean }[];
+};
+export type Diagnostics = {
+  environment: Environment;
+  suite: string;
+  smoke: boolean;
+  quality: { passed: boolean; reasons: string[]; binding?: string };
+  traces: ExecutionTrace[];
+};
+export const readDiagnostics = (): Promise<Diagnostics> =>
+  http.get(root + "/diagnostics");
+const evaluations = root + "/evaluations";
+export const previewEvaluation = (
+  state: AiState,
+  target: Target,
+  cityCode: string,
+  questions: string[],
+  live: boolean,
+  chained = false,
+): Promise<Preview> =>
+  http.post(evaluations + "/preview", {
+    cityCode,
+    questions,
+    target,
+    mode: live ? "LIVE" : "CHECK",
+    chained: live && chained,
+    activeRevision: state.activeRevision,
+    draftId: state.draftId,
+    lockVersion: state.lockVersion,
+  });
+export const startEvaluation = (
+  { previewId, digest, live }: Preview,
+  key: string,
+): Promise<Evaluation> =>
+  http.post(evaluations, { previewId, digest, confirmLive: live }, keyed(key));
+export const evaluationHistory = (): Promise<Evaluation[]> =>
+  http.get(evaluations);
+export const readEvaluation = (
+  id = "latest",
+): Promise<Evaluation | { status: "EMPTY" }> =>
+  http.get(evaluations + "/" + encodeURIComponent(id));
+export const cancelEvaluation = (
+  id: string,
+  side?: "ACTIVE" | "DRAFT",
+): Promise<Evaluation> =>
+  http.post(
+    evaluations +
+      "/" +
+      encodeURIComponent(id) +
+      "/cancel" +
+      (side ? "?side=" + side : ""),
+    {},
+    keyed(),
+  );

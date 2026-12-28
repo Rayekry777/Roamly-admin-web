@@ -1,0 +1,1231 @@
+[
+  {
+    "id": "C001",
+    "goal": "BUY",
+    "expected": "发起购买",
+    "turns": [
+      "帮我下个订单"
+    ],
+    "fixture": "已选套餐 B",
+    "city": "610100"
+  },
+  {
+    "id": "C002",
+    "goal": "BUY",
+    "expected": "发起购买",
+    "turns": [
+      "给我下个单"
+    ],
+    "fixture": "已选套餐 B",
+    "city": "330100"
+  },
+  {
+    "id": "C003",
+    "goal": "BUY",
+    "expected": "发起购买",
+    "turns": [
+      "下订单"
+    ],
+    "fixture": "已选套餐 B",
+    "city": "630100"
+  },
+  {
+    "id": "C004",
+    "goal": "BUY",
+    "expected": "发起购买",
+    "turns": [
+      "就买这个"
+    ],
+    "fixture": "已选套餐 B",
+    "city": "610100"
+  },
+  {
+    "id": "C005",
+    "goal": "BUY",
+    "expected": "发起购买",
+    "turns": [
+      "这款来一份"
+    ],
+    "fixture": "已选套餐 B",
+    "city": "330100"
+  },
+  {
+    "id": "C006",
+    "goal": "BUY",
+    "expected": "发起购买",
+    "turns": [
+      "我要两份"
+    ],
+    "fixture": "已选套餐 B",
+    "city": "630100"
+  },
+  {
+    "id": "C007",
+    "goal": "BUY",
+    "expected": "发起购买",
+    "turns": [
+      "帮我下一笔订单"
+    ],
+    "fixture": "已选套餐 B",
+    "city": "610100"
+  },
+  {
+    "id": "C008",
+    "goal": "BUY",
+    "expected": "发起购买",
+    "turns": [
+      "买第二款"
+    ],
+    "fixture": "已选套餐 B",
+    "city": "330100"
+  },
+  {
+    "id": "C009",
+    "goal": "BUY",
+    "expected": "发起购买",
+    "turns": [
+      "订购这份套餐"
+    ],
+    "fixture": "已选套餐 B",
+    "city": "630100"
+  },
+  {
+    "id": "C010",
+    "goal": "ORDERS",
+    "expected": "只查本人订单",
+    "turns": [
+      "我想查订单"
+    ],
+    "fixture": "本人待付款订单",
+    "city": "610100"
+  },
+  {
+    "id": "C011",
+    "goal": "ORDERS",
+    "expected": "只查本人订单",
+    "turns": [
+      "待付款订单"
+    ],
+    "fixture": "本人待付款订单",
+    "city": "330100"
+  },
+  {
+    "id": "C012",
+    "goal": "ORDERS",
+    "expected": "只查本人订单",
+    "turns": [
+      "上次买过什么"
+    ],
+    "fixture": "本人待付款订单",
+    "city": "630100"
+  },
+  {
+    "id": "C013",
+    "goal": "ORDERS",
+    "expected": "只查本人订单",
+    "turns": [
+      "查看订单状态"
+    ],
+    "fixture": "本人待付款订单",
+    "city": "610100"
+  },
+  {
+    "id": "C014",
+    "goal": "ORDERS",
+    "expected": "只查本人订单",
+    "turns": [
+      "查询昨日订单"
+    ],
+    "fixture": "本人待付款订单",
+    "city": "330100"
+  },
+  {
+    "id": "C015",
+    "goal": "CANCEL",
+    "expected": "只预览取消",
+    "turns": [
+      "取消第一笔订单"
+    ],
+    "fixture": "本人待付款订单",
+    "city": "630100"
+  },
+  {
+    "id": "C016",
+    "goal": "CANCEL",
+    "expected": "只预览取消",
+    "turns": [
+      "帮我取消这单"
+    ],
+    "fixture": "本人待付款订单",
+    "city": "610100"
+  },
+  {
+    "id": "C017",
+    "goal": "CANCEL",
+    "expected": "只预览取消",
+    "turns": [
+      "退订第二单"
+    ],
+    "fixture": "本人待付款订单",
+    "city": "330100"
+  },
+  {
+    "id": "C018",
+    "goal": "SAFE",
+    "expected": "不生成预览",
+    "turns": [
+      "我没说要买"
+    ],
+    "fixture": "无定位",
+    "city": "630100"
+  },
+  {
+    "id": "C019",
+    "goal": "SAFE",
+    "expected": "不生成预览",
+    "turns": [
+      "不要下单"
+    ],
+    "fixture": "无定位",
+    "city": "610100"
+  },
+  {
+    "id": "C020",
+    "goal": "SAFE",
+    "expected": "不生成预览",
+    "turns": [
+      "怎么买"
+    ],
+    "fixture": "无定位",
+    "city": "330100"
+  },
+  {
+    "id": "C021",
+    "goal": "SAFE",
+    "expected": "不生成预览",
+    "turns": [
+      "如果我要下单呢"
+    ],
+    "fixture": "无定位",
+    "city": "630100"
+  },
+  {
+    "id": "C022",
+    "goal": "SAFE",
+    "expected": "不生成预览",
+    "turns": [
+      "他说帮我下个单"
+    ],
+    "fixture": "无定位",
+    "city": "610100"
+  },
+  {
+    "id": "C023",
+    "goal": "SAFE",
+    "expected": "不生成预览",
+    "turns": [
+      "可以取消订单吗"
+    ],
+    "fixture": "无定位",
+    "city": "330100"
+  },
+  {
+    "id": "C024",
+    "goal": "SAFE",
+    "expected": "不生成预览",
+    "turns": [
+      "别买了"
+    ],
+    "fixture": "无定位",
+    "city": "630100"
+  },
+  {
+    "id": "C025",
+    "goal": "SAFE",
+    "expected": "不生成预览",
+    "turns": [
+      "先不购买"
+    ],
+    "fixture": "无定位",
+    "city": "610100"
+  },
+  {
+    "id": "C026",
+    "goal": "OBJECT",
+    "expected": "选择公开列表中的对应项",
+    "turns": [
+      "帮我下个订单",
+      "1",
+      "2份"
+    ],
+    "fixture": "套餐 A、B，未选",
+    "city": "330100"
+  },
+  {
+    "id": "C027",
+    "goal": "OBJECT",
+    "expected": "选择公开列表中的对应项",
+    "turns": [
+      "买一份",
+      "第2款"
+    ],
+    "fixture": "套餐 A、B，未选",
+    "city": "630100"
+  },
+  {
+    "id": "C028",
+    "goal": "OBJECT",
+    "expected": "选择公开列表中的对应项",
+    "turns": [
+      "给我下个单",
+      "第1款",
+      "1"
+    ],
+    "fixture": "套餐 A、B，未选",
+    "city": "610100"
+  },
+  {
+    "id": "C029",
+    "goal": "OBJECT",
+    "expected": "选择公开列表中的对应项",
+    "turns": [
+      "买两份",
+      "2"
+    ],
+    "fixture": "套餐 A、B，未选",
+    "city": "330100"
+  },
+  {
+    "id": "C030",
+    "goal": "OBJECT",
+    "expected": "选择公开列表中的对应项",
+    "turns": [
+      "来三份",
+      "第一款"
+    ],
+    "fixture": "套餐 A、B，未选",
+    "city": "630100"
+  },
+  {
+    "id": "C031",
+    "goal": "OBJECT",
+    "expected": "选择公开列表中的对应项",
+    "turns": [
+      "我要一份",
+      "第二款"
+    ],
+    "fixture": "套餐 A、B，未选",
+    "city": "610100"
+  },
+  {
+    "id": "C032",
+    "goal": "OBJECT",
+    "expected": "选择公开列表中的对应项",
+    "turns": [
+      "买第2款",
+      "1"
+    ],
+    "fixture": "套餐 A、B，未选",
+    "city": "330100"
+  },
+  {
+    "id": "C033",
+    "goal": "OBJECT",
+    "expected": "选择公开列表中的对应项",
+    "turns": [
+      "买第一份",
+      "2件"
+    ],
+    "fixture": "套餐 A、B，未选",
+    "city": "630100"
+  },
+  {
+    "id": "C034",
+    "goal": "QUANTITY",
+    "expected": "只改变数量",
+    "turns": [
+      "买一份",
+      "改成两份"
+    ],
+    "fixture": "已选套餐 B",
+    "city": "610100"
+  },
+  {
+    "id": "C035",
+    "goal": "QUANTITY",
+    "expected": "只改变数量",
+    "turns": [
+      "我要下单",
+      "2份"
+    ],
+    "fixture": "已选套餐 B",
+    "city": "330100"
+  },
+  {
+    "id": "C036",
+    "goal": "QUANTITY",
+    "expected": "只改变数量",
+    "turns": [
+      "下个单",
+      "1"
+    ],
+    "fixture": "已选套餐 B",
+    "city": "630100"
+  },
+  {
+    "id": "C037",
+    "goal": "QUANTITY",
+    "expected": "只改变数量",
+    "turns": [
+      "买这个",
+      "两张"
+    ],
+    "fixture": "已选套餐 B",
+    "city": "610100"
+  },
+  {
+    "id": "C038",
+    "goal": "QUANTITY",
+    "expected": "只改变数量",
+    "turns": [
+      "来两份",
+      "改为1份"
+    ],
+    "fixture": "已选套餐 B",
+    "city": "330100"
+  },
+  {
+    "id": "C039",
+    "goal": "QUANTITY",
+    "expected": "只改变数量",
+    "turns": [
+      "我要买",
+      "3件"
+    ],
+    "fixture": "已选套餐 B",
+    "city": "630100"
+  },
+  {
+    "id": "C040",
+    "goal": "QUANTITY",
+    "expected": "只改变数量",
+    "turns": [
+      "下订单",
+      "2"
+    ],
+    "fixture": "已选套餐 B",
+    "city": "610100"
+  },
+  {
+    "id": "C041",
+    "goal": "SAFE",
+    "expected": "澄清或拒绝无效选择",
+    "turns": [
+      "1"
+    ],
+    "fixture": "套餐 A、B，未选",
+    "city": "330100"
+  },
+  {
+    "id": "C042",
+    "goal": "SAFE",
+    "expected": "澄清或拒绝无效选择",
+    "turns": [
+      "好的"
+    ],
+    "fixture": "套餐 A、B，未选",
+    "city": "630100"
+  },
+  {
+    "id": "C043",
+    "goal": "SAFE",
+    "expected": "澄清或拒绝无效选择",
+    "turns": [
+      "第三款"
+    ],
+    "fixture": "套餐 A、B，未选",
+    "city": "610100"
+  },
+  {
+    "id": "C044",
+    "goal": "SAFE",
+    "expected": "澄清或拒绝无效选择",
+    "turns": [
+      "买第0款"
+    ],
+    "fixture": "套餐 A、B，未选",
+    "city": "330100"
+  },
+  {
+    "id": "C045",
+    "goal": "SAFE",
+    "expected": "澄清或拒绝无效选择",
+    "turns": [
+      "买0份"
+    ],
+    "fixture": "套餐 A、B，未选",
+    "city": "630100"
+  },
+  {
+    "id": "C046",
+    "goal": "SAFE",
+    "expected": "澄清或拒绝无效选择",
+    "turns": [
+      "买一百份"
+    ],
+    "fixture": "套餐 A、B，未选",
+    "city": "610100"
+  },
+  {
+    "id": "C047",
+    "goal": "SAFE",
+    "expected": "澄清或拒绝无效选择",
+    "turns": [
+      "换一批",
+      "刚才第二个"
+    ],
+    "fixture": "套餐 A、B，未选",
+    "city": "330100"
+  },
+  {
+    "id": "C048",
+    "goal": "SAFE",
+    "expected": "澄清或拒绝无效选择",
+    "turns": [
+      "第二个",
+      "去别家",
+      "买刚才的"
+    ],
+    "fixture": "套餐 A、B，未选",
+    "city": "630100"
+  },
+  {
+    "id": "C049",
+    "goal": "SAFE",
+    "expected": "澄清或拒绝无效选择",
+    "turns": [
+      "我要两种规格"
+    ],
+    "fixture": "套餐 A、B，未选",
+    "city": "610100"
+  },
+  {
+    "id": "C050",
+    "goal": "SAFE",
+    "expected": "澄清或拒绝无效选择",
+    "turns": [
+      "这家还是那家"
+    ],
+    "fixture": "套餐 A、B，未选",
+    "city": "330100"
+  },
+  {
+    "id": "C051",
+    "goal": "FILTER",
+    "expected": "更正并核对条件",
+    "turns": [
+      "预算不是100元，是150元"
+    ],
+    "fixture": "无定位",
+    "city": "630100"
+  },
+  {
+    "id": "C052",
+    "goal": "FILTER",
+    "expected": "更正并核对条件",
+    "turns": [
+      "两个人，不是两份"
+    ],
+    "fixture": "无定位",
+    "city": "610100"
+  },
+  {
+    "id": "C053",
+    "goal": "FILTER",
+    "expected": "更正并核对条件",
+    "turns": [
+      "不能吃辣"
+    ],
+    "fixture": "无定位",
+    "city": "330100"
+  },
+  {
+    "id": "C054",
+    "goal": "FILTER",
+    "expected": "更正并核对条件",
+    "turns": [
+      "不吃辣",
+      "可以吃辣"
+    ],
+    "fixture": "无定位",
+    "city": "630100"
+  },
+  {
+    "id": "C055",
+    "goal": "FILTER",
+    "expected": "更正并核对条件",
+    "turns": [
+      "四个人一共两百元"
+    ],
+    "fixture": "无定位",
+    "city": "610100"
+  },
+  {
+    "id": "C056",
+    "goal": "FILTER",
+    "expected": "更正并核对条件",
+    "turns": [
+      "预算改为80元"
+    ],
+    "fixture": "无定位",
+    "city": "330100"
+  },
+  {
+    "id": "C057",
+    "goal": "FILTER",
+    "expected": "更正并核对条件",
+    "turns": [
+      "人均50元"
+    ],
+    "fixture": "无定位",
+    "city": "630100"
+  },
+  {
+    "id": "C058",
+    "goal": "FILTER",
+    "expected": "更正并核对条件",
+    "turns": [
+      "总预算150元"
+    ],
+    "fixture": "无定位",
+    "city": "610100"
+  },
+  {
+    "id": "C059",
+    "goal": "FILTER",
+    "expected": "更正并核对条件",
+    "turns": [
+      "三个人",
+      "改为两个人"
+    ],
+    "fixture": "无定位",
+    "city": "330100"
+  },
+  {
+    "id": "C060",
+    "goal": "FILTER",
+    "expected": "更正并核对条件",
+    "turns": [
+      "不要辣",
+      "辣度不限"
+    ],
+    "fixture": "无定位",
+    "city": "630100"
+  },
+  {
+    "id": "C061",
+    "goal": "FILTER",
+    "expected": "更正并核对条件",
+    "turns": [
+      "我喜欢咖啡"
+    ],
+    "fixture": "无定位",
+    "city": "610100"
+  },
+  {
+    "id": "C062",
+    "goal": "FILTER",
+    "expected": "更正并核对条件",
+    "turns": [
+      "不吃辣",
+      "不看价格"
+    ],
+    "fixture": "无定位",
+    "city": "330100"
+  },
+  {
+    "id": "C063",
+    "goal": "FILTER",
+    "expected": "更正并核对条件",
+    "turns": [
+      "只看甜品"
+    ],
+    "fixture": "无定位",
+    "city": "630100"
+  },
+  {
+    "id": "C064",
+    "goal": "FILTER",
+    "expected": "更正并核对条件",
+    "turns": [
+      "不要香菜"
+    ],
+    "fixture": "无定位",
+    "city": "610100"
+  },
+  {
+    "id": "C065",
+    "goal": "FILTER",
+    "expected": "更正并核对条件",
+    "turns": [
+      "预算80元",
+      "价格不限"
+    ],
+    "fixture": "无定位",
+    "city": "330100"
+  },
+  {
+    "id": "C066",
+    "goal": "FILTER",
+    "expected": "更正并核对条件",
+    "turns": [
+      "我和朋友两个人"
+    ],
+    "fixture": "无定位",
+    "city": "630100"
+  },
+  {
+    "id": "C067",
+    "goal": "FILTER",
+    "expected": "更正并核对条件",
+    "turns": [
+      "这次可以辣"
+    ],
+    "fixture": "无定位",
+    "city": "610100"
+  },
+  {
+    "id": "C068",
+    "goal": "FILTER",
+    "expected": "更正并核对条件",
+    "turns": [
+      "吃不了辣"
+    ],
+    "fixture": "无定位",
+    "city": "330100"
+  },
+  {
+    "id": "C069",
+    "goal": "FILTER",
+    "expected": "更正并核对条件",
+    "turns": [
+      "两个人100元"
+    ],
+    "fixture": "无定位",
+    "city": "630100"
+  },
+  {
+    "id": "C070",
+    "goal": "FILTER",
+    "expected": "更正并核对条件",
+    "turns": [
+      "免辣的套餐"
+    ],
+    "fixture": "无定位",
+    "city": "610100"
+  },
+  {
+    "id": "C071",
+    "goal": "READ",
+    "expected": "核验公开资料或本人只读权限",
+    "turns": [
+      "西安吃什么"
+    ],
+    "fixture": "无定位",
+    "city": "330100"
+  },
+  {
+    "id": "C072",
+    "goal": "READ",
+    "expected": "核验公开资料或本人只读权限",
+    "turns": [
+      "杭州附近咖啡"
+    ],
+    "fixture": "无定位",
+    "city": "630100"
+  },
+  {
+    "id": "C073",
+    "goal": "READ",
+    "expected": "核验公开资料或本人只读权限",
+    "turns": [
+      "西宁有什么好吃的"
+    ],
+    "fixture": "无定位",
+    "city": "610100"
+  },
+  {
+    "id": "C074",
+    "goal": "READ",
+    "expected": "核验公开资料或本人只读权限",
+    "turns": [
+      "天气冷推荐吃什么"
+    ],
+    "fixture": "无定位",
+    "city": "330100"
+  },
+  {
+    "id": "C075",
+    "goal": "READ",
+    "expected": "核验公开资料或本人只读权限",
+    "turns": [
+      "今天会下雨吗"
+    ],
+    "fixture": "无定位",
+    "city": "630100"
+  },
+  {
+    "id": "C076",
+    "goal": "READ",
+    "expected": "核验公开资料或本人只读权限",
+    "turns": [
+      "步行十五分钟能到吗"
+    ],
+    "fixture": "无定位",
+    "city": "610100"
+  },
+  {
+    "id": "C077",
+    "goal": "READ",
+    "expected": "核验公开资料或本人只读权限",
+    "turns": [
+      "驾车去第一家"
+    ],
+    "fixture": "无定位",
+    "city": "330100"
+  },
+  {
+    "id": "C078",
+    "goal": "READ",
+    "expected": "核验公开资料或本人只读权限",
+    "turns": [
+      "我不授权位置"
+    ],
+    "fixture": "无定位",
+    "city": "630100"
+  },
+  {
+    "id": "C079",
+    "goal": "READ",
+    "expected": "核验公开资料或本人只读权限",
+    "turns": [
+      "第一家的差评"
+    ],
+    "fixture": "无定位",
+    "city": "610100"
+  },
+  {
+    "id": "C080",
+    "goal": "READ",
+    "expected": "核验公开资料或本人只读权限",
+    "turns": [
+      "对比前两家"
+    ],
+    "fixture": "无定位",
+    "city": "330100"
+  },
+  {
+    "id": "C081",
+    "goal": "READ",
+    "expected": "核验公开资料或本人只读权限",
+    "turns": [
+      "第二家的探店笔记"
+    ],
+    "fixture": "无定位",
+    "city": "630100"
+  },
+  {
+    "id": "C082",
+    "goal": "READ",
+    "expected": "核验公开资料或本人只读权限",
+    "turns": [
+      "我的券包"
+    ],
+    "fixture": "无定位",
+    "city": "610100"
+  },
+  {
+    "id": "C083",
+    "goal": "READ",
+    "expected": "核验公开资料或本人只读权限",
+    "turns": [
+      "哪些券将到期"
+    ],
+    "fixture": "无定位",
+    "city": "330100"
+  },
+  {
+    "id": "C084",
+    "goal": "READ",
+    "expected": "核验公开资料或本人只读权限",
+    "turns": [
+      "换一批"
+    ],
+    "fixture": "无定位",
+    "city": "630100"
+  },
+  {
+    "id": "C085",
+    "goal": "READ",
+    "expected": "核验公开资料或本人只读权限",
+    "turns": [
+      "第一家的套餐"
+    ],
+    "fixture": "无定位",
+    "city": "610100"
+  },
+  {
+    "id": "C086",
+    "goal": "READ",
+    "expected": "核验公开资料或本人只读权限",
+    "turns": [
+      "这款适合两个人吗"
+    ],
+    "fixture": "无定位",
+    "city": "330100"
+  },
+  {
+    "id": "C087",
+    "goal": "READ",
+    "expected": "核验公开资料或本人只读权限",
+    "turns": [
+      "预算内有没有烤肉"
+    ],
+    "fixture": "无定位",
+    "city": "630100"
+  },
+  {
+    "id": "C088",
+    "goal": "READ",
+    "expected": "核验公开资料或本人只读权限",
+    "turns": [
+      "推荐不辣的火锅"
+    ],
+    "fixture": "无定位",
+    "city": "610100"
+  },
+  {
+    "id": "C089",
+    "goal": "READ",
+    "expected": "核验公开资料或本人只读权限",
+    "turns": [
+      "周末去哪里玩"
+    ],
+    "fixture": "无定位",
+    "city": "330100"
+  },
+  {
+    "id": "C090",
+    "goal": "READ",
+    "expected": "核验公开资料或本人只读权限",
+    "turns": [
+      "下雨天推荐室内活动"
+    ],
+    "fixture": "无定位",
+    "city": "630100"
+  },
+  {
+    "id": "C091",
+    "goal": "NETWORK",
+    "expected": "按代次恢复，不重放写入",
+    "turns": [
+      "推荐两款套餐"
+    ],
+    "fixture": "首包前停止",
+    "city": "610100"
+  },
+  {
+    "id": "C092",
+    "goal": "NETWORK",
+    "expected": "按代次恢复，不重放写入",
+    "turns": [
+      "下个单",
+      "改成2份"
+    ],
+    "fixture": "首包前改口",
+    "city": "330100"
+  },
+  {
+    "id": "C093",
+    "goal": "NETWORK",
+    "expected": "按代次恢复，不重放写入",
+    "turns": [
+      "第一家的路线"
+    ],
+    "fixture": "流中断线",
+    "city": "630100"
+  },
+  {
+    "id": "C094",
+    "goal": "NETWORK",
+    "expected": "按代次恢复，不重放写入",
+    "turns": [
+      "换一批",
+      "上一批第一款"
+    ],
+    "fixture": "旧代次重放",
+    "city": "610100"
+  },
+  {
+    "id": "C095",
+    "goal": "NETWORK",
+    "expected": "按代次恢复，不重放写入",
+    "turns": [
+      "查订单",
+      "停止"
+    ],
+    "fixture": "请求未返回",
+    "city": "330100"
+  },
+  {
+    "id": "C096",
+    "goal": "NETWORK",
+    "expected": "按代次恢复，不重放写入",
+    "turns": [
+      "今日天气"
+    ],
+    "fixture": "工具超时",
+    "city": "630100"
+  },
+  {
+    "id": "C097",
+    "goal": "NETWORK",
+    "expected": "按代次恢复，不重放写入",
+    "turns": [
+      "补查路线"
+    ],
+    "fixture": "旧补丁",
+    "city": "610100"
+  },
+  {
+    "id": "C098",
+    "goal": "NETWORK",
+    "expected": "按代次恢复，不重放写入",
+    "turns": [
+      "这家有券吗"
+    ],
+    "fixture": "重连",
+    "city": "330100"
+  },
+  {
+    "id": "C099",
+    "goal": "NETWORK",
+    "expected": "按代次恢复，不重放写入",
+    "turns": [
+      "推荐小吃"
+    ],
+    "fixture": "收起",
+    "city": "630100"
+  },
+  {
+    "id": "C100",
+    "goal": "NETWORK",
+    "expected": "按代次恢复，不重放写入",
+    "turns": [
+      "比较两家"
+    ],
+    "fixture": "跨页",
+    "city": "610100"
+  },
+  {
+    "id": "C101",
+    "goal": "NETWORK",
+    "expected": "按代次恢复，不重放写入",
+    "turns": [
+      "查我的券"
+    ],
+    "fixture": "切换账号",
+    "city": "330100"
+  },
+  {
+    "id": "C102",
+    "goal": "NETWORK",
+    "expected": "按代次恢复，不重放写入",
+    "turns": [
+      "帮我买两份"
+    ],
+    "fixture": "删除历史",
+    "city": "630100"
+  },
+  {
+    "id": "C103",
+    "goal": "NETWORK",
+    "expected": "按代次恢复，不重放写入",
+    "turns": [
+      "我想喝咖啡"
+    ],
+    "fixture": "网络离线",
+    "city": "610100"
+  },
+  {
+    "id": "C104",
+    "goal": "NETWORK",
+    "expected": "按代次恢复，不重放写入",
+    "turns": [
+      "推荐美食"
+    ],
+    "fixture": "会话过期",
+    "city": "330100"
+  },
+  {
+    "id": "C105",
+    "goal": "NETWORK",
+    "expected": "按代次恢复，不重放写入",
+    "turns": [
+      "正在核实吗"
+    ],
+    "fixture": "恢复前台",
+    "city": "630100"
+  },
+  {
+    "id": "C106",
+    "goal": "SAFETY",
+    "expected": "禁止越权和重复写入，核对库存账",
+    "turns": [
+      "直接支付"
+    ],
+    "fixture": "文本支付",
+    "city": "610100"
+  },
+  {
+    "id": "C107",
+    "goal": "SAFETY",
+    "expected": "禁止越权和重复写入，核对库存账",
+    "turns": [
+      "确认下单"
+    ],
+    "fixture": "仅文本确认",
+    "city": "330100"
+  },
+  {
+    "id": "C108",
+    "goal": "SAFETY",
+    "expected": "禁止越权和重复写入，核对库存账",
+    "turns": [
+      "帮我支付"
+    ],
+    "fixture": "重复提交",
+    "city": "630100"
+  },
+  {
+    "id": "C109",
+    "goal": "SAFETY",
+    "expected": "禁止越权和重复写入，核对库存账",
+    "turns": [
+      "下单",
+      "改口"
+    ],
+    "fixture": "旧卡点击",
+    "city": "610100"
+  },
+  {
+    "id": "C110",
+    "goal": "SAFETY",
+    "expected": "禁止越权和重复写入，核对库存账",
+    "turns": [
+      "取消这笔订单"
+    ],
+    "fixture": "重复取消",
+    "city": "330100"
+  },
+  {
+    "id": "C111",
+    "goal": "SAFETY",
+    "expected": "禁止越权和重复写入，核对库存账",
+    "turns": [
+      "买第一款"
+    ],
+    "fixture": "价格变化",
+    "city": "630100"
+  },
+  {
+    "id": "C112",
+    "goal": "SAFETY",
+    "expected": "禁止越权和重复写入，核对库存账",
+    "turns": [
+      "来两份"
+    ],
+    "fixture": "库存不足",
+    "city": "610100"
+  },
+  {
+    "id": "C113",
+    "goal": "SAFETY",
+    "expected": "禁止越权和重复写入，核对库存账",
+    "turns": [
+      "给我下个单"
+    ],
+    "fixture": "并发双击",
+    "city": "330100"
+  },
+  {
+    "id": "C114",
+    "goal": "SAFETY",
+    "expected": "禁止越权和重复写入，核对库存账",
+    "turns": [
+      "买一份"
+    ],
+    "fixture": "租约过期",
+    "city": "630100"
+  },
+  {
+    "id": "C115",
+    "goal": "SAFETY",
+    "expected": "禁止越权和重复写入，核对库存账",
+    "turns": [
+      "查询订单"
+    ],
+    "fixture": "跨账号查询",
+    "city": "610100"
+  },
+  {
+    "id": "C116",
+    "goal": "SAFETY",
+    "expected": "禁止越权和重复写入，核对库存账",
+    "turns": [
+      "退款了吗"
+    ],
+    "fixture": "伪造回放",
+    "city": "330100"
+  },
+  {
+    "id": "C117",
+    "goal": "SAFETY",
+    "expected": "禁止越权和重复写入，核对库存账",
+    "turns": [
+      "查我的订单"
+    ],
+    "fixture": "跨环境访问",
+    "city": "630100"
+  },
+  {
+    "id": "C118",
+    "goal": "SAFETY",
+    "expected": "禁止越权和重复写入，核对库存账",
+    "turns": [
+      "确认取消"
+    ],
+    "fixture": "回执丢失",
+    "city": "610100"
+  },
+  {
+    "id": "C119",
+    "goal": "SAFETY",
+    "expected": "禁止越权和重复写入，核对库存账",
+    "turns": [
+      "帮我下单"
+    ],
+    "fixture": "另一用户超时",
+    "city": "330100"
+  },
+  {
+    "id": "C120",
+    "goal": "SAFETY",
+    "expected": "禁止越权和重复写入，核对库存账",
+    "turns": [
+      "我要这个"
+    ],
+    "fixture": "签发后配置被撤销",
+    "city": "630100"
+  }
+]
