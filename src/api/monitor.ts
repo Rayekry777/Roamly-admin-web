@@ -1,6 +1,7 @@
 import { http } from "./client";
-import { cloudDirect } from "./scope";
+import { cloudDirect, multiEnv } from "./scope";
 const metricNames: Record<string, string> = {
+  diskFree: "工作盘可用空间",
   cpu: "CPU 使用率",
   memory: "内存使用率",
   disk: "根分区使用率",
@@ -76,25 +77,6 @@ export interface AlertItem {
   read: boolean;
   ackBy?: string;
 }
-export interface Channel {
-  id: string;
-  type: string;
-  enabled: boolean;
-  recipient: string;
-  severity: string;
-  configured: boolean;
-  pendingCount?: number;
-  failedCount?: number;
-  sentCount?: number;
-}
-export interface Rule {
-  id: string;
-  version: number;
-  name: string;
-  enabled: boolean;
-  threshold: number;
-  duration: number;
-}
 export interface LogLine {
   time: string;
   service: string;
@@ -111,6 +93,7 @@ export const getLogs = (params: {
   limit: number;
 }): Promise<LogLine[]> => http.get("/logs", { params });
 export async function getAlerts(): Promise<AlertItem[]> {
+  if (multiEnv) return http.get("/v1/admin/ai/ops/alerts");
   const alerts = await http.get<AlertItem[], AlertItem[]>("/alerts");
   return cloudDirect ? alerts.filter((a) => a.status !== "RESOLVED") : alerts;
 }
@@ -118,22 +101,15 @@ export const updateAlert = (
   id: string,
   action: "read" | "ack",
   reason: string,
-) => http.post("/alerts/" + encodeURIComponent(id) + "/" + action, { reason });
-export const getChannels = (): Promise<Channel[]> => http.get("/channels");
-export const saveChannel = ({ id, enabled, severity }: Channel) =>
-  http.put("/channels/" + encodeURIComponent(id), { enabled, severity });
-export const testChannel = (id: string) =>
-  http.post("/channels/" + encodeURIComponent(id) + "/test", {});
-export const getRules = (): Promise<Rule[]> => http.get("/rules");
-export const saveRule = ({ id, enabled, threshold, duration, version }: Rule) =>
-  http.put("/rules/" + encodeURIComponent(id), {
-    version,
-    enabled,
-    threshold,
-    duration,
-  });
-export const maintenance = (minutes: number, reason: string) =>
-  http.post("/maintenance", { minutes, reason });
+) =>
+  http.post(
+    (multiEnv ? "/v1/admin/ai/ops" : "") +
+      "/alerts/" +
+      encodeURIComponent(id) +
+      "/" +
+      action,
+    { reason },
+  );
 /** 网关可能按降序返回同一指标的多条采样。按服务提供的时间排序，保留缺失值。 */
 export function groupMetrics(samples: Metric[]) {
   const groups = new Map<string, Metric[]>();

@@ -1,3 +1,4 @@
+import { localSample, localPing } from "./mono-monitor.mjs";
 import { execFile } from "node:child_process";
 import { homedir } from "node:os";
 import { join } from "node:path";
@@ -29,14 +30,22 @@ const invalid = () =>
   error(400, "INVALID_QUERY", "请核对目标服务、追踪编号与查询范围");
 
 // 本地联调用已登录的云端会话。每次向 identity 核对账号，令牌不进入 SSH 或日志。
-export async function authorize(auth, send = globalThis.fetch) {
+export async function authorize(
+  auth,
+  send = globalThis.fetch,
+  mono = false,
+  diagnostic = false,
+) {
   if (typeof auth !== "string" || !/^Bearer [^\s]{1,2048}$/.test(auth))
-    throw error(401, "LOGIN_REQUIRED", "请登录微服务管理端");
-  const r = await send(gateway + "/api/v1/admin/auth/me", {
-    headers: { Authorization: auth },
-    redirect: "error",
-    signal: globalThis.AbortSignal.timeout(2200),
-  });
+    throw error(401, "LOGIN_REQUIRED", "请登录当前环境管理端");
+  const r = await send(
+    (mono ? "http://127.0.0.1:8081" : gateway + "/api") + "/v1/admin/auth/me",
+    {
+      headers: { Authorization: auth },
+      redirect: "error",
+      signal: globalThis.AbortSignal.timeout(2200),
+    },
+  );
   if (r.status === 401) throw error(401, "LOGIN_REQUIRED", "管理员会话已过期");
   if (r.status === 403) throw forbidden();
   if (!r.ok) throw unavailable();
@@ -45,7 +54,17 @@ export async function authorize(auth, send = globalThis.fetch) {
     code !== "OK" ||
     data?.role !== "PLATFORM_ADMIN" ||
     data.status !== "ACTIVE" ||
-    data.forcePasswordChange !== false
+    data.forcePasswordChange !== false ||
+    !Array.isArray(data.permissions) ||
+    !data.permissions.includes(
+      mono
+        ? diagnostic
+          ? "admin:diagnostic:read"
+          : "admin:monitor:read"
+        : diagnostic
+          ? "DIAGNOSTIC_READ"
+          : "MONITOR_READ",
+    )
   )
     throw forbidden();
 }
@@ -182,14 +201,36 @@ export function monitorData(collect = sample, ping = probe) {
     pending,
     points = [];
   return async (route, params) => {
-    if (route === "/api/alerts") return readRemote();
+    if (collect === localSample && route === "/api/logs")
+      throw error(
+        404,
+        "LOCAL_LOGS",
+        "单体按轻量模式运行，日志请查看本机控制台",
+      );
+    if (collect !== localSample && route === "/api/alerts") return readRemote();
     if (route === "/api/logs") return readRemote(logQuery(params));
     if (
       route === "/api/diagnostics" ||
       !current ||
       Date.now() - Date.parse(current.checkedAt) >= 12000
     ) {
-      pending ??= Promise.all([collect(), ping()])
+      pending ??= Promise.all([
+        collect().catch(() => ({
+          status: "UNKNOWN",
+          checkedAt: new Date().toISOString(),
+          metrics: [],
+          services: [
+            {
+              name: "监控采集",
+              status: "UNKNOWN",
+              latencyMs: null,
+              detail: "采集不可用，业务连通性单独探测",
+              checkedAt: new Date().toISOString(),
+            },
+          ],
+        })),
+        ping(),
+      ])
         .then(([health, entry]) => {
           if (entry.latencyMs !== null)
             health.metrics.push({
@@ -216,6 +257,18 @@ export function monitorData(collect = sample, ping = probe) {
         });
       await pending;
     }
+    if (route === "/api/alerts")
+      return current.services
+        .filter((s) => s.status !== "UP")
+        .map((s) => ({
+          id: "mono-" + s.name,
+          title: s.name + "异常",
+          detail: s.detail,
+          severity: s.status === "DOWN" ? "CRITICAL" : "WARNING",
+          status: "FIRING",
+          createdAt: s.checkedAt,
+          read: false,
+        }));
     return route === "/api/metrics" ? points : current;
   };
 }
@@ -243,17 +296,28 @@ export function cloudPlugin() {
             code: "LOCAL_ONLY",
             message: "请从本机开发入口访问",
           });
-        if (!req.url?.startsWith("/api/")) return next();
+        const mono = req.url?.startsWith("/mono/");
+        if (!mono && !req.url?.startsWith("/api/")) return next();
         try {
-          const { pathname, searchParams } = new URL(req.url, origin);
+          const { pathname, searchParams } = new URL(
+            mono ? "/api/" + req.url.slice(6) : req.url,
+            origin,
+          );
           if (pathname.startsWith("/api/v1/")) return next();
           if (paths.get(pathname) !== req.method)
             return send(404, {
               code: "NOT_FOUND",
               message: "不支持的监控操作",
             });
-          await authorize(req.headers.authorization);
-          const data = await lookup(pathname, searchParams);
+          await authorize(
+            req.headers.authorization,
+            globalThis.fetch,
+            mono,
+            ["/api/diagnostics", "/api/logs"].includes(pathname),
+          );
+          const data = mono
+            ? await localLookup(pathname, searchParams)
+            : await lookup(pathname, searchParams);
           return send(200, { code: "OK", message: "查询成功", data });
         } catch (e) {
           const problem = e.status ? e : unavailable();
@@ -266,3 +330,5 @@ export function cloudPlugin() {
     },
   };
 }
+
+const localLookup = monitorData(localSample, localPing);

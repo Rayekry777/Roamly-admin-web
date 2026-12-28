@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { cloudDirect } from "@/api/scope";
 import { computed, ref } from "vue";
 import { ElButton, ElInput, ElSelect, ElOption } from "element-plus";
 import { useRoute } from "vue-router";
@@ -74,7 +75,7 @@ const {
         ><small>{{ stamp(health.checkedAt) }}</small>
       </div>
       <ServiceHealth v-if="health" :health="health" />
-      <section class="panel op-stack">
+      <section v-if="cloudDirect" class="panel op-stack">
         <h2>日志检索</h2>
         <div class="log-filter">
           <ElSelect
@@ -124,6 +125,9 @@ const {
           }}
         </div>
       </section>
+      <p v-else class="op-note">
+        单体使用轻量监控。日志保留在运行单体的主机上。
+      </p>
     </div>
   </section>
 </template>
