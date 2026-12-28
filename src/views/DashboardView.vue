@@ -13,11 +13,6 @@ import {
   listCustomerServiceTickets,
 } from "@/api/operations";
 import { listMerchantApplications } from "@/api/governance";
-import {
-  dailyLimitLabel,
-  remainingCallsLabel,
-  remainingTokensLabel,
-} from "@/utils/ai-quota";
 import { readConfig, readUsage } from "@/api/ai";
 import { getHealth } from "@/api/monitor";
 import { useSnapshot, stamp, tone, label } from "@/utils/operations";
@@ -77,8 +72,7 @@ const availability = computed(() => {
   if (!config.credentialConfigured) return "未配置模型凭据";
   if (!data.value?.usage?.quotaVerified) return "免费额度未核验";
   if (config.config.quota.dailyLimit === 0) return "已停用模型请求";
-  if (data.value.usage.remainingCalls === 0) return "共享池今日请求次数已用完";
-  if (data.value.usage.remainingTokens === 0) return "免费 Token 余额已用完";
+  if (data.value.usage.source !== "LOCAL") return "本地统计不可用";
   return "已配置 · 以实际诊断为准";
 });
 </script>
@@ -144,12 +138,13 @@ const availability = computed(() => {
               {{ data?.usage?.tokens ?? "—" }} Token
             </p>
             <p v-if="data?.config" class="op-muted">
-              每日请求上限 ·
-              {{ dailyLimitLabel(data.config.config.quota.dailyLimit) }}<br />
-              共享池今日剩余 ·
-              {{ remainingCallsLabel(data.usage?.remainingCalls) }}<br />
-              免费 Token 余额 ·
-              {{ remainingTokensLabel(data.usage?.remainingTokens) }}
+              今日 {{ data.usage?.todayRequests ?? "—" }} 次 ·
+              {{ data.usage?.todayTokens ?? "未知" }} Token<br />
+              {{
+                data.usage?.complete
+                  ? "本环境统计 · 百炼控制余额"
+                  : "本环境统计不完整"
+              }}
             </p>
           </section>
           <section class="panel">

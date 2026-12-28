@@ -111,17 +111,28 @@ export interface Confirmation {
   diff: string[];
 }
 export interface Usage {
+  source?: string;
+  complete?: boolean;
+  todayTokens?: number | null;
+  todayRequests?: number;
+  missing?: number;
+  failures?: number;
+  cancelled?: number;
+  instances?: {
+    instanceId: string;
+    reason?: string;
+    validUntil?: string;
+    pending?: number;
+    lost?: number;
+  }[];
   quotaVerified: boolean;
   requests: number;
-  tokens: number;
-  remainingTokens: number | null;
-  validUntil?: string | null;
-  /** 共享池当日剩余次数。-1 表示不设日上限，缺失或 null 表示未知。 */
-  remainingCalls?: number | null;
+  tokens: number | null;
   credentialConfigured?: boolean;
   items: {
     envCode?: string;
     role?: string;
+    avgMs?: number;
     model?: string;
     reason?: string;
     instanceId?: string;
@@ -227,8 +238,8 @@ export const fields: Record<string, string> = {
   "audio.ttsModel": "播报模型",
   "audio.speaker": "音色",
   "audio.timeoutMs": "语音超时",
-  "quota.dailyLimit": "每日请求上限",
-  "quota.reserveTokens": "预留 Token",
+  "quota.dailyLimit": "文本调用",
+  "quota.reserveTokens": "旧版预留值（不再生效）",
 };
 export function differences(active: AiConfig, edit: AiConfig) {
   function field(config: AiConfig, key: string): unknown {

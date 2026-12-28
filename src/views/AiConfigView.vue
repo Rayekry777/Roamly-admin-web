@@ -17,7 +17,12 @@ import { validDailyLimit } from "@/utils/ai-quota";
 import PageHeader from "@/components/admin/PageHeader.vue";
 import ReleaseAction from "@/components/admin/ReleaseAction.vue";
 import { useAuthStore } from "@/stores/auth";
-import { context, envName, currentScope } from "@/api/scope";
+import {
+  monitoringEnabled,
+  selected,
+  envName,
+  currentScope,
+} from "@/api/scope";
 import {
   draft,
   fields,
@@ -43,7 +48,7 @@ const modules = [
   "工具",
   "记忆",
   "语音",
-  "额度",
+  "用量",
   "版本",
 ];
 const prompts = ["persona", "recommendation", "followUp"] as const;
@@ -135,7 +140,7 @@ async function load() {
     ]);
     if (scope.signal.aborted) return;
     if (
-      (context.value && settings.envCode !== context.value.envCode) ||
+      (monitoringEnabled && settings.envCode !== selected) ||
       settings.envCode !== capabilities.envCode
     ) {
       state.value = undefined;
@@ -190,7 +195,7 @@ async function run(save: boolean) {
     } else if (data.valid) ElMessage.success("校验通过");
     else drawer.value = true;
   } catch (e) {
-    conflict.value = (e as { status?: number }).status === 409;
+    conflict.value = (e as { code?: string }).code === "AI_CONFIG_STALE";
     issue.value = conflict.value
       ? "草稿已更新，请重新读取后再编辑。"
       : errorMessage(e);
@@ -526,7 +531,9 @@ async function localProbe() {
           <h2>校验与差异</h2>
           <p class="op-note">
             {{
-              cap.quotaVerified ? "额度已核验" : "额度尚未核验，外部能力受限"
+              cap.quotaVerified
+                ? "免费资格已核验"
+                : "免费资格尚未核验，外部能力受限"
             }}
           </p>
           <p class="op-muted">
@@ -559,7 +566,7 @@ async function localProbe() {
         size="min(90%,420px)"
         destroy-on-close
       >
-        <p>{{ cap.quotaVerified ? "额度已核验" : "额度尚未核验" }}</p>
+        <p>{{ cap.quotaVerified ? "免费资格已核验" : "免费资格尚未核验" }}</p>
         <div v-for="(error, key) in result?.errors" :key="key" class="op-error">
           {{ fields[key] || key }} · {{ error }}
         </div>

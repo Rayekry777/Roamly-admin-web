@@ -132,7 +132,9 @@ async function submit() {
     uncertain.value = false;
     pending.value = undefined;
     issue.value =
-      error.status === 409 ? "配置已变化，请刷新后重新核对。" : error.message;
+      error.code === "AI_CONFIG_STALE"
+        ? "配置已变化，请刷新后重新核对。"
+        : error.message;
   } finally {
     busy.value = false;
   }
@@ -181,10 +183,10 @@ async function submit() {
       "
       class="op-note"
     >
-      每日请求上限 · {{ dailyLimitLabel(state.config.quota.dailyLimit) }} →
+      文本调用 · {{ dailyLimitLabel(state.config.quota.dailyLimit) }} →
       {{ dailyLimitLabel(targetDailyLimit)
       }}<span v-if="targetDailyLimit === UNLIMITED_CALLS"
-        >。仍受共享池和已核验的免费 Token 预算限制。</span
+        >。请核对百炼免费用完即停开关。</span
       >
     </p>
     <p v-if="impact" class="op-note">{{ impact }}</p>
