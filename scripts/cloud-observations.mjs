@@ -1,7 +1,12 @@
 import { execFile } from "node:child_process";
-import { homedir } from "node:os";
-import { join } from "node:path";
-
+import {
+  cloud,
+  login,
+  options,
+  filters,
+  inventory,
+  scope,
+} from "./targets.mjs";
 const jobs = [
   "roamly-gateway",
   "roamly-identity",
@@ -45,7 +50,9 @@ const units = {
 
 // Server-side only. The command, destination and all PromQL selectors are fixed.
 // Python reads from stdin in isolated, no-bytecode mode. No remote file is created.
-const program = String.raw`
+const program =
+  scope(cloud) +
+  String.raw`
 import concurrent.futures, http.client, ipaddress, json, math, os, re, subprocess, time
 
 jobs = ${JSON.stringify(jobs)}
@@ -91,22 +98,30 @@ def disk():
     return {"disk": 100*used/(used+avail)}
 
 def inventory():
-    ids = command("docker","ps","-aq","--no-trunc",timeout=1.6).split()
+    ids = command("docker","ps","-aq","--no-trunc","--filter","label=com.docker.compose.project=roamly-cloud",*${JSON.stringify(filters)},timeout=1.6).split()
+    expected=set(${JSON.stringify(Object.values(inventory).flat())})
     if not ids:
-        return {"containers":0, "containerAbnormal":0, "containerRestarts":0, "_running":[]}
+        return {"containers":0, "containerAbnormal":len(expected), "containerRestarts":0, "_running":[]}
     if not all(re.fullmatch("[a-f0-9]{64}", i) for i in ids):
         return {}
-    fmt = '{{.Id}} {{.State.Status}} {{if (index .State "Health")}}{{.State.Health.Status}}{{else}}none{{end}} {{.RestartCount}}'
+    fmt = '{{.Id}} {{.State.Status}} {{if (index .State "Health")}}{{.State.Health.Status}}{{else}}none{{end}} {{.RestartCount}} {{.Name}} {{index .Config.Labels "com.docker.compose.service"}}'
     rows = [line.split() for line in command("docker","inspect","--type=container","--format",fmt,*ids,timeout=2).splitlines()]
     if len(rows) != len(ids):
         return {}
-    running = [i[:12] for i, state, health, count in rows if state == "running"]
+    missing=len(expected-{row[-1] for row in rows})
+    rows = [(i,state,health,count,service) for i,state,health,count,name,service in rows
+            if not (state=="exited" and service=="roamly-quota")]
+    running = [i[:12] for i, state, health, count, service in rows if state == "running"]
     return {"containers": len(running), "_running": running,
-            "containerRestarts":sum(int(count) for i, state, health, count in rows),
-            "containerAbnormal":sum(state != "running" or health == "unhealthy" for i,state,health,count in rows)}
+            "containerRestarts":sum(int(count) for i, state, health, count, service in rows),
+            "containerAbnormal":missing+sum(service=="roamly-quota" or state!="running" or health in ("unhealthy","starting")
+                                            for i,state,health,count,service in rows)}
 
 def stats():
-    rows = command("docker","stats","--no-stream","--format","{{.ID}} {{.MemUsage}}",timeout=4.5)
+    ids = command("docker","ps","-q","--filter","label=com.docker.compose.project=roamly-cloud",*${JSON.stringify(filters)},timeout=1.6).split()
+    if not ids or not all(re.fullmatch("[a-f0-9]{12}", i) for i in ids):
+        return {}
+    rows = command("docker","stats","--no-stream","--format","{{.ID}} {{.MemUsage}}",*ids,timeout=4.5)
     values = {}
     for line in rows.splitlines():
         ident, usage = line.split(" / ",1)[0].split()
@@ -119,7 +134,7 @@ def stats():
 
 def prometheus():
     fmt = "{{range .NetworkSettings.Networks}}{{println .IPAddress}}{{end}}"
-    ips = command("docker","inspect","--format",fmt,"roamly-cloud-prometheus-1",timeout=1.5).split()
+    ips = command("docker","inspect","--format",fmt,scoped_id("prometheus"),timeout=1.5).split()
     ip = ipaddress.IPv4Address(ips[0])
     if not ip.is_private or ip.is_loopback or ip.is_link_local:
         return {}
@@ -192,22 +207,7 @@ function collect() {
   return new Promise((resolve) => {
     const proc = execFile(
       "ssh",
-      [
-        "-o",
-        "BatchMode=yes",
-        "-o",
-        "ConnectTimeout=5",
-        "-o",
-        "StrictHostKeyChecking=yes",
-        "-o",
-        "IdentitiesOnly=yes",
-        "-i",
-        join(homedir(), ".ssh", "streamora_vm"),
-        "ub001@192.168.126.129",
-        "python3",
-        "-IB",
-        "-",
-      ],
+      [...options(cloud), login(cloud), "python3", "-IB", "-"],
       {
         timeout: 7500,
         killSignal: "SIGKILL",

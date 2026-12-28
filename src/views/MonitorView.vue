@@ -13,7 +13,7 @@ import {
   metricName,
   type Metric,
 } from "@/api/monitor";
-import { envName } from "@/api/scope";
+import { cloudDirect, envName } from "@/api/scope";
 import { label, stamp, tone, useSnapshot } from "@/utils/operations";
 import { useAuthStore } from "@/stores/auth";
 const auth = useAuthStore();
@@ -66,7 +66,11 @@ function reload() {
       :meta="envName(auth.environment) + ' · 每 15 秒刷新'"
     >
       <template #actions
-        ><ElButton :loading="busy" @click="reload">刷新数据</ElButton
+        ><RouterLink class="op-link" to="/containers">容器监控</RouterLink
+        ><RouterLink v-if="cloudDirect" class="op-link" to="/nacos"
+          >Nacos 配置</RouterLink
+        >
+        <ElButton :loading="busy" @click="reload">刷新数据</ElButton
         ><RouterLink
           v-if="auth.hasPermission('admin:diagnostic:read')"
           class="op-link"
@@ -119,6 +123,13 @@ function reload() {
       <p v-if="!metrics.length && !busy" class="op-note">
         暂无指标采样。请检查采集器及环境连接。
       </p>
+      <div class="panel op-row">
+        <p class="op-muted">
+          下方为应用探测与指标采集目标。Roamly
+          容器的运行状态、资源和端口请查看容器监控。
+        </p>
+        <RouterLink class="op-link" to="/containers">查看容器 →</RouterLink>
+      </div>
       <ServiceHealth
         v-if="health"
         :health="health"

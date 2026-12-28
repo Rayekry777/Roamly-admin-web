@@ -54,6 +54,8 @@ describe("独立登录和环境隔离", () => {
     expect(visibleMenu(selected.permissions).map((m) => m.path)).toEqual([
       "/dashboard",
       "/monitor",
+      "/containers",
+      "/nacos",
       "/alerts",
       "/diagnostics",
     ]);

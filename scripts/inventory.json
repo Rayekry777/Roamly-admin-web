@@ -1,0 +1,35 @@
+{
+  "core": [
+    "mysql",
+    "redis"
+  ],
+  "middleware": [
+    "nacos",
+    "rocketmq-nameserver",
+    "rocketmq-broker",
+    "seata-server",
+    "xxl-job-admin",
+    "seaweedfs"
+  ],
+  "apps": [
+    "identity",
+    "merchant",
+    "platform",
+    "content",
+    "product",
+    "trade",
+    "finance",
+    "support",
+    "discovery",
+    "voice",
+    "gateway"
+  ],
+  "monitor": [
+    "prometheus",
+    "alertmanager",
+    "grafana",
+    "loki",
+    "tempo",
+    "alloy"
+  ]
+}

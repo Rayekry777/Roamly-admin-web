@@ -1,16 +1,27 @@
+import {
+  fleet,
+  nacosInfo,
+  openConsole,
+  closeConsole,
+} from "./infrastructure.mjs";
 import { localSample, localPing } from "./mono-monitor.mjs";
 import { execFile } from "node:child_process";
-import { homedir } from "node:os";
-import { join } from "node:path";
+import { cloud, login, options, gateway, scope } from "./targets.mjs";
 import { Buffer } from "node:buffer";
 import { URL, URLSearchParams } from "node:url";
 import { performance } from "node:perf_hooks";
 import { sample } from "./cloud-observations.mjs";
 
 const origin = "http://127.0.0.1:5174";
-const gateway = "http://192.168.126.129:18080";
+
 const paths = new Map([
   ["/api/health/summary", "GET"],
+  ["/api/containers", "GET"],
+  ["/api/nacos", "GET"],
+  ["/api/nacos/console", "POST"],
+  ["/api/grafana/console", "POST"],
+  ["/api/xxl-job-admin/console", "POST"],
+  ["/api/close/console", "POST"],
   ["/api/metrics", "GET"],
   ["/api/diagnostics", "POST"],
   ["/api/logs", "GET"],
@@ -67,6 +78,7 @@ export async function authorize(
     )
   )
     throw forbidden();
+  return String(data.id ?? data.username ?? "local");
 }
 
 export function logQuery(params) {
@@ -103,7 +115,7 @@ import json,subprocess,urllib.request,ipaddress,re,datetime,base64
 params=base64.b64decode('QUERY_B64').decode()
 is_log=bool(params)
 name='loki' if is_log else 'alertmanager'
-address=subprocess.check_output(['docker','inspect','roamly-cloud-'+name+'-1','--format','{{range .NetworkSettings.Networks}}{{.IPAddress}}{{end}}'],text=True,timeout=2).strip()
+address=subprocess.check_output(['docker','inspect',scoped_id(name),'--format','{{range .NetworkSettings.Networks}}{{.IPAddress}}{{end}}'],text=True,timeout=2).strip()
 addr=ipaddress.IPv4Address(address)
 if not addr.is_private or addr.is_loopback: raise ValueError('network')
 suffix=':3100/loki/api/v1/query_range?'+params if is_log else ':9093/api/v2/alerts?active=true&silenced=false&inhibited=false&unprocessed=false'
@@ -141,20 +153,7 @@ function readRemote(query = "") {
   return new Promise((resolve, reject) => {
     const proc = execFile(
       "ssh",
-      [
-        "-o",
-        "BatchMode=yes",
-        "-o",
-        "StrictHostKeyChecking=yes",
-        "-o",
-        "IdentitiesOnly=yes",
-        "-o",
-        "ConnectTimeout=3",
-        "-i",
-        join(homedir(), ".ssh", "streamora_vm"),
-        "ub001@192.168.126.129",
-        "python3 -",
-      ],
+      [...options(cloud), login(cloud), "python3 -"],
       { windowsHide: true, timeout: 7100, maxBuffer: 1500000 },
       (err, output) => {
         if (err) return reject(unavailable());
@@ -166,7 +165,7 @@ function readRemote(query = "") {
       },
     );
     proc.stdin.on("error", () => reject(unavailable()));
-    proc.stdin.end(input);
+    proc.stdin.end(scope(cloud) + input);
   });
 }
 
@@ -279,6 +278,7 @@ export function cloudPlugin() {
     name: "roamly-private-cloud-dev",
     enforce: "pre",
     configureServer(server) {
+      server.httpServer?.once("close", closeConsole);
       server.middlewares.use(async (req, res, next) => {
         const send = (status, body) => {
           res.writeHead(status, {
@@ -309,12 +309,30 @@ export function cloudPlugin() {
               code: "NOT_FOUND",
               message: "不支持的监控操作",
             });
-          await authorize(
+          const actor = await authorize(
             req.headers.authorization,
             globalThis.fetch,
             mono,
             ["/api/diagnostics", "/api/logs"].includes(pathname),
           );
+          if (
+            ["/api/containers", "/api/nacos"].includes(pathname) ||
+            pathname.endsWith("/console")
+          ) {
+            if (searchParams.size) throw invalid();
+            if (mono && pathname !== "/api/containers") throw forbidden();
+            if (pathname.endsWith("/console") && req.headers.origin !== origin)
+              throw forbidden();
+            const data =
+              pathname === "/api/containers"
+                ? await fleet(mono)
+                : pathname === "/api/nacos"
+                  ? await nacosInfo()
+                  : pathname === "/api/close/console"
+                    ? (closeConsole(), true)
+                    : await openConsole(pathname.split("/")[2], actor);
+            return send(200, { code: "OK", message: "查询成功", data });
+          }
           const data = mono
             ? await localLookup(pathname, searchParams)
             : await lookup(pathname, searchParams);

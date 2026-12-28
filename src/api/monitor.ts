@@ -2,9 +2,9 @@ import { http } from "./client";
 import { cloudDirect, multiEnv } from "./scope";
 const metricNames: Record<string, string> = {
   diskFree: "工作盘可用空间",
-  cpu: "CPU 使用率",
-  memory: "内存使用率",
-  disk: "根分区使用率",
+  cpu: "主机 CPU 使用率",
+  memory: "主机内存使用率",
+  disk: "主机根分区使用率",
   networkRx: "网络接收速率",
   networkTx: "网络发送速率",
   containers: "运行容器数",
